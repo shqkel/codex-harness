@@ -3,21 +3,43 @@
 </p>
 
 <p align="center">
-  <a href=".codex-plugin/plugin.json"><img src="https://img.shields.io/badge/Version-0.1.0-brightgreen.svg" alt="Version 0.1.0"></a>
+  <a href=".codex-plugin/plugin.json"><img src="https://img.shields.io/badge/Version-0.2.0%20(fork)-brightgreen.svg" alt="Version 0.2.0"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-Apache_2.0-blue.svg" alt="Apache 2.0 License"></a>
   <img src="https://img.shields.io/badge/Codex-Plugin-purple.svg" alt="Codex Plugin">
   <img src="https://img.shields.io/badge/Patterns-6_Architectures-orange.svg" alt="6 Architecture Patterns">
   <img src="https://img.shields.io/badge/Mode-Subagents-green.svg" alt="Codex Subagents">
-  <a href="https://github.com/revfactory/codex-harness/stargazers"><img src="https://img.shields.io/github/stars/revfactory/codex-harness?style=social" alt="GitHub Stars"></a>
+  <a href="https://github.com/shqkel/codex-harness/stargazers"><img src="https://img.shields.io/github/stars/shqkel/codex-harness?style=social" alt="GitHub Stars"></a>
 </p>
 
 # Harness for Codex
 
 **English** | [한국어](README_KO.md) | [日本語](README_JA.md)
 
+> **This repository is a fork of [revfactory/codex-harness](https://github.com/revfactory/codex-harness).** Based on upstream v0.1.0, it ports the conventions of [shqkel/harness](https://github.com/shqkel/harness) (sharness) to Codex: spec tracking, naming, two-place pointers and per-harness intermediate folders. See [Fork changes](#fork-changes).
+
 A project-scoped harness factory for Codex. It inspects a project, designs a small team, and creates native Codex agents and reusable skills. A parent orchestrator schedules independent tasks in parallel, integrates the results, and owns final verification.
 
 This is an independent migration of [revfactory/harness](https://github.com/revfactory/harness), based on upstream commit [`cceac68`](https://github.com/revfactory/harness/commit/cceac68ea1d0ad198ef4b7b906cd238375836387). The original project's team-design workflow and six architecture patterns are adapted to Codex. Upstream Claude Code benchmarks do not establish performance for this migration.
+
+## Fork changes
+
+**Upstream:** [revfactory/codex-harness](https://github.com/revfactory/codex-harness) v0.1.0 (`main` @ `80f8217`, 2026-09-24) · **This fork:** v0.2.0 · History in [CHANGELOG.md](CHANGELOG.md). The fork keeps its own version line.
+
+| Area | Upstream | This fork |
+|---|---|---|
+| Communication logs | `_workspace/communications/` | `.harness/communications/`, next to the run ledger |
+| Harness intermediate output | Not specified | `.{harness}/` (SKILL.md 5-1) |
+| Run history | Machine ledger in `.harness/runs/` | Plus a project-level `specs/` ledger and spec documents (0-1, 5-6) |
+| Agent names | `snake_case` | `{harness}_{role}` (2-4) |
+| Skill names | `{domain}-orchestrator` | Entry `{harness}`, others `{harness}.{action}` (2-4) |
+| `AGENTS.md` pointer | Once, at build time | Harness home plus output folder on every run, with `$HARNESS_ROOT` (5-4) |
+| `AGENTS.md` linked to `CLAUDE.md` | Installer refuses | Link is kept; the block is merged into `CLAUDE.md` |
+| Maintenance phase | One list | Stable section numbers 7-1 to 7-5 |
+| Plugin name | `codex-harness` | `codex-sharness` |
+
+The execution engine (`run.py`, input fingerprints, resume, completion checks) is upstream as-is. If the upstream plugin or a Claude Code harness plugin is also enabled, `$harness` is ambiguous; call `$codex-sharness:harness` instead.
+
+Logs that upstream wrote to `_workspace/communications/` are not moved automatically. Move those files to `.harness/communications/` to keep viewing them.
 
 ## Install as a plugin (recommended)
 
@@ -25,12 +47,12 @@ Run these two commands in your terminal. You do not need to clone this repositor
 
 Add Marketplace  
 ```bash
-codex plugin marketplace add https://github.com/revfactory/codex-harness.git
+codex plugin marketplace add https://github.com/shqkel/codex-harness.git
 ```
 
 Add Plugin  
 ```bash
-codex plugin add codex-harness@codex-harness
+codex plugin add codex-sharness@codex-sharness
 ```
 
 
@@ -40,18 +62,18 @@ Open **your target project in a new Codex session**, then send:
 $harness Write a short blog post about organizing a new project and save it to article.md.
 ```
 
-Explicitly invoking `$harness` (or `$codex-harness:harness`) builds or updates a durable harness in the **current target project by default**, even when the rest of the request is an ordinary content task. It then performs that task. An explicit read-only request or instruction not to build a harness takes precedence. Agent definitions live under the target project's `.codex/agents/*.toml`; reusable skills live under `.agents/skills/`. The harness adds an `AGENTS.md` pointer, project configuration, and run records as appropriate. When Codex is started in the target project, native agents work there rather than in the plugin cache. Plugin installation alone creates no project files. The optional [project installer](#install-into-another-project-optional) supplies the predefined five-role team; invocation chooses roles for the actual project.
+Explicitly invoking `$harness` (or `$codex-sharness:harness`) builds or updates a durable harness in the **current target project by default**, even when the rest of the request is an ordinary content task. It then performs that task. An explicit read-only request or instruction not to build a harness takes precedence. Agent definitions live under the target project's `.codex/agents/*.toml`; reusable skills live under `.agents/skills/`. The harness adds an `AGENTS.md` pointer, project configuration, and run records as appropriate. When Codex is started in the target project, native agents work there rather than in the plugin cache. Plugin installation alone creates no project files. The optional [project installer](#install-into-another-project-optional) supplies the predefined five-role team; invocation chooses roles for the actual project.
 
 Start Codex in that project (`codex -C /absolute/path/to/project`) before using its agents: native spawn has no `cwd` parameter and inherits the parent project's session directory. If the current session started elsewhere, bootstrap files can be written in the target with an explicit workdir, but start a fresh session in the target before spawning agents. See [quickstart troubleshooting](docs/quickstart.md#troubleshooting) for protected-directory write failures.
 
-The command syntax above was checked against Codex CLI **0.153.4**. After adding the marketplace, you can also use `/plugins` in the CLI to select **Codex Harness → Harness for Codex → Install**, then start a new session. See [quickstart](docs/quickstart.md#install-as-a-plugin-recommended) for desktop installation, a local-checkout option, and troubleshooting. [Official plugin guide](https://learn.chatgpt.com/docs/plugins).
+The command syntax above was checked against Codex CLI **0.153.4**. After adding the marketplace, you can also use `/plugins` in the CLI to select **Codex Sharness → Sharness for Codex → Install**, then start a new session. See [quickstart](docs/quickstart.md#install-as-a-plugin-recommended) for desktop installation, a local-checkout option, and troubleshooting. [Official plugin guide](https://learn.chatgpt.com/docs/plugins).
 
 ## Start in this checkout (for development)
 
 Clone the repository:
 
 ```bash
-git clone https://github.com/revfactory/codex-harness.git
+git clone https://github.com/shqkel/codex-harness.git
 cd codex-harness
 ```
 
@@ -81,7 +103,7 @@ python3 scripts/validate.py --project /absolute/path/to/project
 
 The installer copies the canonical `harness` skill and five seed agents, and merges supported project configuration forms and the `AGENTS.md` pointer while preserving existing content. This predefined scaffold is optional; explicit skill invocation builds a project-specific harness without it. Review any reported conflicts. An inline `agents = { ... }` table that needs missing defaults may require expansion to `[agents]`; the installer reports this before writing files. It does not change personal Codex configuration. Open the target in a new trusted local Codex session after installation.
 
-The [Codex plugin manifest](.codex-plugin/plugin.json) packages the skill from the standard `skills/` directory. The [repository marketplace](.agents/plugins/marketplace.json) makes it installable as `codex-harness@codex-harness`. Plugin installation alone does **not** create project files; explicit invocation builds the project-specific harness, while the project installer supplies the optional predefined scaffold.
+The [Codex plugin manifest](.codex-plugin/plugin.json) packages the skill from the standard `skills/` directory. The [repository marketplace](.agents/plugins/marketplace.json) makes it installable as `codex-sharness@codex-sharness`. Plugin installation alone does **not** create project files; explicit invocation builds the project-specific harness, while the project installer supplies the optional predefined scaffold.
 
 ## How the team works
 
@@ -172,7 +194,7 @@ python3 scripts/live_smoke.py run --target .harness/live-tests/NEW_ID
 
 The script exercises two native custom workers, a blocked task and failed completion check, an input correction followed by resume and reuse of the unchanged result, then two QA assertions. It allows up to 1,200 seconds and is excluded from default CI. Inspect its actual transcript, files, and check results; the command itself is not a recorded pass.
 
-**97 automated tests passed**. A repeated-resume correction preserves ancestor outputs; its [verification summary and two unresolved cross-run limitations](docs/verification/resume-provenance-2026-09-17/README.md) are recorded separately. A separate **Codex CLI 0.153.4 run used two native custom workers and an independent QA agent** to verify file creation, peer communication records, a blocked completion, partial resume, unchanged-result reuse, and passing final tests. See the [verification record](docs/verification.md) for evidence and limits, including the earlier read-only smoke and observed ephemeral-session issue. Other clients, sandbox enforcement, and performance were not benchmarked. Repeat the live regression above in your environment.
+**103 automated tests passed** (97 upstream, 6 added by this fork). A repeated-resume correction preserves ancestor outputs; its [verification summary and two unresolved cross-run limitations](docs/verification/resume-provenance-2026-09-17/README.md) are recorded separately. A separate **Codex CLI 0.153.4 run used two native custom workers and an independent QA agent** to verify file creation, peer communication records, a blocked completion, partial resume, unchanged-result reuse, and passing final tests. See the [verification record](docs/verification.md) for evidence and limits, including the earlier read-only smoke and observed ephemeral-session issue. Other clients, sandbox enforcement, and performance were not benchmarked. Repeat the live regression above in your environment.
 
 - [Quickstart](docs/quickstart.md)
 - [Multi-agent architecture and task packets](docs/multi-agent.md)

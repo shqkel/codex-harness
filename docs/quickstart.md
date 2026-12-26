@@ -9,11 +9,11 @@ Start with the plugin in a Codex client that supports plugins. Python 3.11+ is n
 Run in your terminal:
 
 ```bash
-codex plugin marketplace add https://github.com/revfactory/codex-harness.git
-codex plugin add codex-harness@codex-harness
+codex plugin marketplace add https://github.com/shqkel/codex-harness.git
+codex plugin add codex-sharness@codex-sharness
 ```
 
-The first command registers this repository's marketplace; the second installs its plugin. Both the marketplace ID and plugin ID are `codex-harness`. The displayed names are **Codex Harness** and **Harness for Codex**, respectively. You do not need a manual clone or the Python installer for this route.
+The first command registers this repository's marketplace; the second installs its plugin. Both the marketplace ID and plugin ID are `codex-sharness`. The displayed names are **Codex Harness** and **Harness for Codex**, respectively. You do not need a manual clone or the Python installer for this route.
 
 These commands use the interface available in Codex CLI **0.153.4**. Check `codex plugin --help` if your version differs. Marketplace registration follows the [official packaging guide](https://developers.openai.com/plugins/build/plugins#add-a-marketplace-from-the-cli).
 
@@ -43,7 +43,7 @@ Start a new session after installation, then send an explicit skill invocation. 
 $harness Write a short blog post about organizing a new project and save it to article.md.
 ```
 
-The qualified name `$codex-harness:harness` works as well. Korean also works:
+The qualified name `$codex-sharness:harness` works as well. Korean also works:
 
 ```text
 $harness 새 프로젝트의 자료를 정리하는 방법에 관한 짧은 블로그 글을 article.md에 저장해줘.
@@ -54,10 +54,10 @@ An explicit invocation builds or updates a durable harness in the current target
 ### 3. Check the installation
 
 ```bash
-codex plugin list --marketplace codex-harness --json
+codex plugin list --marketplace codex-sharness --json
 ```
 
-Confirm that `codex-harness` is installed and enabled. You can also check it in `/plugins`; if disabled, press `Space` on the installed entry to enable it, then start a new session. [Official CLI plugin browser](https://learn.chatgpt.com/docs/plugins#plugin-browser-in-codex-cli).
+Confirm that `codex-sharness` is installed and enabled. You can also check it in `/plugins`; if disabled, press `Space` on the installed entry to enable it, then start a new session. [Official CLI plugin browser](https://learn.chatgpt.com/docs/plugins#plugin-browser-in-codex-cli).
 
 | Installation route | What it provides |
 | --- | --- |
@@ -71,10 +71,10 @@ Plugin installation does not itself copy the seed team or project settings. On i
 For local development or a checkout containing marketplace changes that are not yet published:
 
 ```bash
-git clone https://github.com/revfactory/codex-harness.git
+git clone https://github.com/shqkel/codex-harness.git
 cd codex-harness
 codex plugin marketplace add .
-codex plugin add codex-harness@codex-harness
+codex plugin add codex-sharness@codex-sharness
 ```
 
 If you already have this checkout, run only the last two commands from its root. Then open your target project in a new session. The catalog at [`.agents/plugins/marketplace.json`](../.agents/plugins/marketplace.json) points to the existing plugin at the repository root.
@@ -82,7 +82,7 @@ If you already have this checkout, run only the last two commands from its root.
 ### Troubleshooting
 
 - **`plugin` or `add` is unrecognized:** use a Codex CLI version exposing the commands above; inspect `codex --version` and `codex plugin --help`. The command is `codex plugin add`, not `codex plugin install`.
-- **Marketplace or plugin not found:** run `codex plugin marketplace list` and `codex plugin list --marketplace codex-harness --available --json`. Confirm the source includes `.agents/plugins/marketplace.json`; use the local-checkout route for unpublished changes.
+- **Marketplace or plugin not found:** run `codex plugin marketplace list` and `codex plugin list --marketplace codex-sharness --available --json`. Confirm the source includes `.agents/plugins/marketplace.json`; use the local-checkout route for unpublished changes.
 - **`harness` is missing:** confirm the plugin is installed and enabled, then start a new session in the target project. In the desktop app, use `@` to select the plugin or bundled skill. [Official plugin usage](https://learn.chatgpt.com/docs/plugins).
 - **Agents run from the wrong project:** native spawn inherits the parent session directory and cannot set a separate `cwd`. Start Codex in the target with `codex -C /absolute/path/to/project`; if files were bootstrapped from another session, start a fresh target-project session before spawning.
 - **`Operation not permitted` writing target `.codex/agents/` or `.agents/skills/`:** this occurred in a `workspace-write` test. Report the permission error and incomplete bootstrap. Do not move definitions outside the target project or silently change permissions.

@@ -1,5 +1,8 @@
 # Verification record
 
+> Records below were made upstream before this fork moved `_workspace/` to
+> `.harness/`. Paths and plugin names are kept as they were observed.
+
 ## Issue #1 compatibility recheck — 2026-09-14
 
 On macOS, installed **codex-cli 0.154.0** help still describes `--ephemeral`

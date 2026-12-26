@@ -3,29 +3,51 @@
 </p>
 
 <p align="center">
-  <a href=".codex-plugin/plugin.json"><img src="https://img.shields.io/badge/Version-0.1.0-brightgreen.svg" alt="버전 0.1.0"></a>
+  <a href=".codex-plugin/plugin.json"><img src="https://img.shields.io/badge/Version-0.2.0%20(fork)-brightgreen.svg" alt="버전 0.2.0"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-Apache_2.0-blue.svg" alt="Apache 2.0 라이선스"></a>
   <img src="https://img.shields.io/badge/Codex-Plugin-purple.svg" alt="Codex 플러그인">
   <img src="https://img.shields.io/badge/Patterns-6_Architectures-orange.svg" alt="6가지 아키텍처 패턴">
   <img src="https://img.shields.io/badge/Mode-Subagents-green.svg" alt="Codex 서브에이전트">
-  <a href="https://github.com/revfactory/codex-harness/stargazers"><img src="https://img.shields.io/github/stars/revfactory/codex-harness?style=social" alt="GitHub 스타"></a>
+  <a href="https://github.com/shqkel/codex-harness/stargazers"><img src="https://img.shields.io/github/stars/shqkel/codex-harness?style=social" alt="GitHub 스타"></a>
 </p>
 
 # Harness for Codex
 
 [English](README.md) | **한국어** | [日本語](README_JA.md)
 
+> **이 저장소는 [revfactory/codex-harness](https://github.com/revfactory/codex-harness)의 포크입니다.** 원본 v0.1.0을 기반으로 [shqkel/harness](https://github.com/shqkel/harness)(sharness)의 스펙 추적·명명 규칙·연결 정보·하네스별 중간 산출물 폴더를 Codex 구조로 옮겼습니다. 자세한 차이는 [포크 변경사항](#포크-변경사항)을 보세요.
+
 Codex에서 프로젝트에 맞는 에이전트와 스킬을 구성하는 하네스입니다. 프로젝트를 분석하고 작업을 나눈 뒤, 부모 에이전트가 독립 작업을 서브에이전트에 병렬로 배정하고 결과 통합과 최종 검증을 담당합니다.
 
 [revfactory/harness](https://github.com/revfactory/harness)의 커밋 [`cceac68`](https://github.com/revfactory/harness/commit/cceac68ea1d0ad198ef4b7b906cd238375836387)을 바탕으로 한 독립적인 Codex 마이그레이션입니다. 원본의 팀 설계 흐름과 6가지 아키텍처 패턴을 Codex의 네이티브 에이전트·스킬 구조로 옮겼습니다. 원본의 Claude Code 성능 측정치는 이 마이그레이션의 성능 근거로 사용하지 않습니다.
+
+## 포크 변경사항
+
+**원본:** [revfactory/codex-harness](https://github.com/revfactory/codex-harness) v0.1.0 (`main` @ `80f8217`, 2026-09-24) · **이 포크:** v0.2.0 · 이력은 [CHANGELOG.md](CHANGELOG.md). 버전은 원본과 따로 셉니다.
+
+| 항목 | 원본 | 이 포크 |
+|---|---|---|
+| 통신 기록 | `_workspace/communications/` | `.harness/communications/` (실행 장부와 한 폴더) |
+| 하네스 중간 산출물 | 규정 없음 | `.{harness}/` (SKILL.md 5-1) |
+| 실행 이력 | `.harness/runs/`의 기계용 장부 | + 프로젝트 최상위 `specs/` 대장과 스펙 문서 (0-1, 5-6) |
+| 에이전트 이름 | `snake_case` | `{harness}_{role}` (2-4) |
+| 스킬 이름 | `{domain}-orchestrator` | 진입 `{harness}`, 나머지 `{harness}.{action}` (2-4) |
+| `AGENTS.md` 연결 정보 | 구축할 때 한 번 | 하네스 홈 + 출력 폴더(실행마다), `$HARNESS_ROOT` 표기 (5-4) |
+| `AGENTS.md`가 `CLAUDE.md` 링크인 프로젝트 | 설치 거부 | 링크를 유지하고 `CLAUDE.md`에 병합 |
+| 운영 절차 | Phase 7 한 목록 | 7-1~7-5 번호 고정 |
+| 플러그인 이름 | `codex-harness` | `codex-sharness` |
+
+실행 엔진(`run.py`·입력 지문·재개·완료 검사)은 원본 그대로입니다. 원본이나 Claude Code용 하네스 플러그인을 함께 켜 두면 `$harness`가 겹칩니다. 이때는 `$codex-sharness:harness`로 호출하세요.
+
+원본으로 만든 프로젝트의 `_workspace/communications/` 기록은 자동으로 옮기지 않습니다. 이전 기록을 계속 조회하려면 그 폴더의 파일을 `.harness/communications/`로 옮기세요.
 
 ## 플러그인으로 설치하기 (권장)
 
 터미널에서 다음 두 명령을 실행하세요. 저장소를 직접 복제하거나 Python 설치 도구를 실행할 필요가 없습니다.
 
 ```bash
-codex plugin marketplace add https://github.com/revfactory/codex-harness.git
-codex plugin add codex-harness@codex-harness
+codex plugin marketplace add https://github.com/shqkel/codex-harness.git
+codex plugin add codex-sharness@codex-sharness
 ```
 
 하네스를 적용할 **대상 프로젝트에서 새 Codex 세션**을 열고 다음을 입력하세요.
@@ -34,18 +56,18 @@ codex plugin add codex-harness@codex-harness
 $harness 새 프로젝트의 자료를 정리하는 방법에 관한 짧은 블로그 글을 article.md에 저장해줘.
 ```
 
-`$harness` 또는 `$codex-harness:harness`를 명시적으로 호출하면 일반 콘텐츠 작업을 함께 요청해도 **현재 대상 프로젝트에 지속적으로 사용할 하네스를 기본으로 구축하거나 갱신**한 뒤 해당 작업을 수행합니다. 읽기 전용으로 처리하거나 하네스를 만들지 말라는 명시적 요청이 있으면 그 제한을 우선합니다. 에이전트 정의는 대상 프로젝트의 `.codex/agents/*.toml`에, 재사용 스킬은 `.agents/skills/`에 둡니다. 필요에 따라 `AGENTS.md` 포인터, 프로젝트 설정, 실행 기록도 만듭니다. Codex를 대상 프로젝트에서 시작하면 네이티브 에이전트도 플러그인 캐시가 아닌 그곳에서 작업합니다. 플러그인 설치만으로는 프로젝트 파일이 생기지 않습니다. 미리 정의된 5개 역할의 팀은 선택 사항인 [프로젝트 설치 도구](#다른-프로젝트에-설치하기-선택)로 설치합니다.
+`$harness` 또는 `$codex-sharness:harness`를 명시적으로 호출하면 일반 콘텐츠 작업을 함께 요청해도 **현재 대상 프로젝트에 지속적으로 사용할 하네스를 기본으로 구축하거나 갱신**한 뒤 해당 작업을 수행합니다. 읽기 전용으로 처리하거나 하네스를 만들지 말라는 명시적 요청이 있으면 그 제한을 우선합니다. 에이전트 정의는 대상 프로젝트의 `.codex/agents/*.toml`에, 재사용 스킬은 `.agents/skills/`에 둡니다. 필요에 따라 `AGENTS.md` 포인터, 프로젝트 설정, 실행 기록도 만듭니다. Codex를 대상 프로젝트에서 시작하면 네이티브 에이전트도 플러그인 캐시가 아닌 그곳에서 작업합니다. 플러그인 설치만으로는 프로젝트 파일이 생기지 않습니다. 미리 정의된 5개 역할의 팀은 선택 사항인 [프로젝트 설치 도구](#다른-프로젝트에-설치하기-선택)로 설치합니다.
 
 에이전트를 사용하기 전에 `codex -C /absolute/path/to/project`로 대상 프로젝트에서 Codex를 시작하세요. 네이티브 spawn에는 별도 `cwd` 인자가 없고 부모 프로젝트 세션의 작업 디렉터리를 따릅니다. 다른 위치에서 시작한 세션은 명시적 workdir로 대상에 부트스트랩 파일을 쓸 수 있지만, 에이전트 실행은 대상 프로젝트에서 새 세션을 열어 진행하세요. 보호된 디렉터리의 쓰기 오류는 [빠른 시작 문제 해결](docs/quickstart.md#troubleshooting)을 참고하세요.
 
-위 명령 형식은 Codex CLI **0.153.4**에서 확인했습니다. 마켓플레이스를 추가한 뒤 CLI의 `/plugins`에서 **Codex Harness → Harness for Codex → Install**을 선택해 설치해도 됩니다. 설치 후에는 새 세션을 시작하세요. 데스크톱 앱 설치, 로컬 저장소 설치, 문제 해결은 [빠른 시작](docs/quickstart.md#install-as-a-plugin-recommended)을 참고하세요. [공식 플러그인 가이드](https://learn.chatgpt.com/docs/plugins).
+위 명령 형식은 Codex CLI **0.153.4**에서 확인했습니다. 마켓플레이스를 추가한 뒤 CLI의 `/plugins`에서 **Codex Sharness → Sharness for Codex → Install**을 선택해 설치해도 됩니다. 설치 후에는 새 세션을 시작하세요. 데스크톱 앱 설치, 로컬 저장소 설치, 문제 해결은 [빠른 시작](docs/quickstart.md#install-as-a-plugin-recommended)을 참고하세요. [공식 플러그인 가이드](https://learn.chatgpt.com/docs/plugins).
 
 ## 현재 저장소에서 시작하기 (개발용)
 
 저장소를 내려받습니다.
 
 ```bash
-git clone https://github.com/revfactory/codex-harness.git
+git clone https://github.com/shqkel/codex-harness.git
 cd codex-harness
 ```
 
@@ -69,7 +91,7 @@ python3 scripts/validate.py --project /absolute/path/to/project
 
 설치 도구는 `harness` 스킬과 기본 에이전트를 복사하고, 기존 내용을 보존하면서 지원하는 형식의 프로젝트 설정과 `AGENTS.md` 포인터를 병합합니다. 이 미리 정의된 구성은 선택 사항이며, 명시적인 스킬 호출만으로도 프로젝트에 맞는 하네스를 구축합니다. 충돌이 보고되면 해당 내용을 확인하세요. 기본값을 추가해야 하는 `agents = { ... }` 인라인 테이블은 `[agents]` 형식으로 펼쳐야 할 수 있으며, 이 경우 설치 도구는 파일을 쓰기 전에 진단을 반환합니다. 사용자 전역 Codex 설정은 변경하지 않습니다. 설치 후 대상 프로젝트를 신뢰하는 로컬 프로젝트로 열고 새 Codex 세션을 시작하세요.
 
-[Codex 플러그인 매니페스트](.codex-plugin/plugin.json)는 표준 `skills/` 디렉터리에서 스킬을 패키징하며, [저장소 마켓플레이스](.agents/plugins/marketplace.json)를 통해 `codex-harness@codex-harness`로 설치할 수 있습니다. 플러그인 설치 자체는 프로젝트 파일을 생성하지 않습니다. 명시적인 스킬 호출은 프로젝트에 맞는 하네스를 구축하고, 위의 설치 도구는 선택적인 기본 구성을 제공합니다.
+[Codex 플러그인 매니페스트](.codex-plugin/plugin.json)는 표준 `skills/` 디렉터리에서 스킬을 패키징하며, [저장소 마켓플레이스](.agents/plugins/marketplace.json)를 통해 `codex-sharness@codex-sharness`로 설치할 수 있습니다. 플러그인 설치 자체는 프로젝트 파일을 생성하지 않습니다. 명시적인 스킬 호출은 프로젝트에 맞는 하네스를 구축하고, 위의 설치 도구는 선택적인 기본 구성을 제공합니다.
 
 ## 멀티 에이전트 동작 방식
 
@@ -160,7 +182,7 @@ python3 scripts/live_smoke.py run --target .harness/live-tests/NEW_ID
 
 이 스크립트는 커스텀 워커 2개, 차단된 작업과 완료 검사 실패, 입력 수정 후 재개·변경 없는 결과 재사용, QA 단언 2개를 확인합니다. 제한 시간은 1,200초이며 기본 CI에는 포함되지 않습니다. 실제 대화 기록·파일·검사 결과를 확인해야 하며 명령 안내 자체가 통과 기록은 아닙니다.
 
-**자동 테스트 97개가 통과**했습니다. 여러 번 재개한 작업이 과거 실행의 산출물을 덮어쓰던 문제를 수정했습니다. [검증 요약과 미해결 실행 간 제약 2건](docs/verification/resume-provenance-2026-09-17/README.md)을 별도로 정리했습니다. 별도로 **Codex CLI 0.153.4에서 네이티브 커스텀 워커 2개와 독립 QA 에이전트**를 사용해 파일 작성, 동료 통신 기록, 차단 상태의 완료 거절, 부분 재개, 성공 결과 재사용, 최종 테스트 통과를 확인했습니다. [검증 기록](docs/verification.md)에 근거와 범위, 이전 읽기 전용 실행과 ephemeral 세션에서 관찰한 문제를 남겼습니다. 다른 클라이언트, 샌드박스의 강제 적용, 성능 향상까지 검증한 것은 아닙니다. 사용 환경에서는 위의 실제 실행 검증 명령으로 확인할 수 있습니다.
+**자동 테스트 103개가 통과**했습니다(원본 97개 + 포크 6개). 여러 번 재개한 작업이 과거 실행의 산출물을 덮어쓰던 문제를 수정했습니다. [검증 요약과 미해결 실행 간 제약 2건](docs/verification/resume-provenance-2026-09-17/README.md)을 별도로 정리했습니다. 별도로 **Codex CLI 0.153.4에서 네이티브 커스텀 워커 2개와 독립 QA 에이전트**를 사용해 파일 작성, 동료 통신 기록, 차단 상태의 완료 거절, 부분 재개, 성공 결과 재사용, 최종 테스트 통과를 확인했습니다. [검증 기록](docs/verification.md)에 근거와 범위, 이전 읽기 전용 실행과 ephemeral 세션에서 관찰한 문제를 남겼습니다. 다른 클라이언트, 샌드박스의 강제 적용, 성능 향상까지 검증한 것은 아닙니다. 사용 환경에서는 위의 실제 실행 검증 명령으로 확인할 수 있습니다.
 
 - [빠른 시작](docs/quickstart.md)
 - [멀티 에이전트 아키텍처와 작업 패킷](docs/multi-agent.md)

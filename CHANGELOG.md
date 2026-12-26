@@ -1,5 +1,25 @@
 # Changelog
 
+**This fork (shqkel/codex-harness) keeps its own version line.** Entries marked "Unreleased" below come from upstream revfactory/codex-harness.
+
+## [0.2.0] - 2026-12-26 (fork)
+
+Based on upstream v0.1.0 (`80f8217`). Ports the shqkel/harness (sharness) v2.2.0 conventions to Codex.
+
+### Changed
+
+- **Breaking:** communication logs moved from `_workspace/communications/` to `.harness/communications/`, and live-test output to `.harness/live-tests/`. Existing logs are not migrated automatically. Domain harnesses keep intermediate output in `.{harness}/`.
+- **Naming (SKILL.md 2-4):** agents `{harness}_{role}`, entry skill `{harness}`, other skills `{harness}.{action}`. `create_agent.py` and `validate.py` now accept hyphens in agent names and one dot in skill names. `validate.py` warns when an agent name differs from its filename. Seed role files are renamed to match their names (`harness_worker.toml`); the role names themselves are unchanged.
+- `AGENTS.md` pointers live in two places: the harness home, and the output project on every run. The original is written as `$HARNESS_ROOT/{harness}/`.
+- Phase 7 has stable section numbers 7-1 to 7-5.
+- Plugin and marketplace are named `codex-sharness`, so the fork can be installed next to upstream.
+
+### Added
+
+- Spec tracking (`references/spec-tracking.md`, SKILL.md 0-1 and 5-6): a project-level `specs/` ledger, with hooks in the orchestrator template. It also covers how specs relate to `.harness/runs/`.
+- `references/agents-md-pointer.md`.
+- `scripts/install.py` follows an `AGENTS.md` link to a file in the same directory (for example `CLAUDE.md`) and keeps the link. Links that leave the directory are still refused.
+
 ## Unreleased — Resume provenance correction
 
 - Preserve accepted ancestor-run outputs when an unchanged reused task becomes stale in a later resume. Resolve owned paths, including in-project symlink aliases and globs, against the full preserved run ancestry. Reject writes into unrelated runs before creating the resumed run.

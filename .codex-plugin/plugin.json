@@ -1,24 +1,29 @@
 {
-  "name": "codex-harness",
-  "version": "0.1.0",
-  "description": "A Codex meta-skill that designs domain-specific agent teams and reusable skills with bounded parallel orchestration.",
+  "name": "codex-sharness",
+  "version": "0.2.0",
+  "description": "A Codex meta-skill that designs domain-specific agent teams and reusable skills with bounded parallel orchestration. Fork of revfactory/codex-harness (based on v0.1.0 @ 80f8217) with spec tracking, a naming convention, two-place AGENTS.md pointers and per-harness .{harness}/ folders.",
   "author": {
-    "name": "Codex Harness contributors"
+    "name": "shqkel",
+    "url": "https://github.com/shqkel"
   },
+  "homepage": "https://github.com/shqkel/codex-harness",
+  "repository": "https://github.com/shqkel/codex-harness",
   "license": "Apache-2.0",
   "keywords": [
     "codex",
     "harness",
     "multi-agent",
     "orchestration",
-    "meta-skill"
+    "meta-skill",
+    "spec-tracking",
+    "naming-convention"
   ],
   "skills": "./skills/",
   "interface": {
-    "displayName": "Harness for Codex",
+    "displayName": "Sharness for Codex",
     "shortDescription": "Design agents and skills for Codex projects.",
     "longDescription": "Create and maintain project-specific Codex agents, skills and orchestration contracts. Includes six team patterns, explicit write ownership, dependency scheduling and incremental QA. Use the repository installer for the complete seed team.",
-    "developerName": "Codex Harness contributors",
+    "developerName": "shqkel (fork of Codex Harness contributors)",
     "category": "Productivity",
     "capabilities": [
       "Interactive",

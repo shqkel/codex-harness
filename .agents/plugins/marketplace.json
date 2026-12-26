@@ -1,11 +1,11 @@
 {
-  "name": "codex-harness",
+  "name": "codex-sharness",
   "interface": {
-    "displayName": "Codex Harness"
+    "displayName": "Codex Sharness"
   },
   "plugins": [
     {
-      "name": "codex-harness",
+      "name": "codex-sharness",
       "source": {
         "source": "local",
         "path": "./"

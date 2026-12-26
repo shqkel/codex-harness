@@ -3,12 +3,12 @@
 </p>
 
 <p align="center">
-  <a href=".codex-plugin/plugin.json"><img src="https://img.shields.io/badge/Version-0.1.0-brightgreen.svg" alt="バージョン 0.1.0"></a>
+  <a href=".codex-plugin/plugin.json"><img src="https://img.shields.io/badge/Version-0.2.0%20(fork)-brightgreen.svg" alt="バージョン 0.1.0"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-Apache_2.0-blue.svg" alt="Apache 2.0 ライセンス"></a>
   <img src="https://img.shields.io/badge/Codex-Plugin-purple.svg" alt="Codex プラグイン">
   <img src="https://img.shields.io/badge/Patterns-6_Architectures-orange.svg" alt="6つのアーキテクチャパターン">
   <img src="https://img.shields.io/badge/Mode-Subagents-green.svg" alt="Codex サブエージェント">
-  <a href="https://github.com/revfactory/codex-harness/stargazers"><img src="https://img.shields.io/github/stars/revfactory/codex-harness?style=social" alt="GitHub スター"></a>
+  <a href="https://github.com/shqkel/codex-harness/stargazers"><img src="https://img.shields.io/github/stars/shqkel/codex-harness?style=social" alt="GitHub スター"></a>
 </p>
 
 # Harness for Codex
@@ -17,13 +17,15 @@
 
 [revfactory/harness](https://github.com/revfactory/harness) のコミット [`cceac68`](https://github.com/revfactory/harness/commit/cceac68ea1d0ad198ef4b7b906cd238375836387) を基にした、独立した Codex 向け移行版です。プロジェクト専用のエージェントとスキルを作成し、親エージェントが独立した作業の並列実行と結果の統合を担当します。
 
+> **このリポジトリは [revfactory/codex-harness](https://github.com/revfactory/codex-harness) のフォークです。** 変更点は [Fork changes](README.md#fork-changes)(英語)を参照してください。
+
 ## プラグインとしてインストール（推奨）
 
 ターミナルで次の2つのコマンドを実行します。リポジトリの手動クローンや Python インストーラーの実行は不要です。
 
 ```bash
-codex plugin marketplace add https://github.com/revfactory/codex-harness.git
-codex plugin add codex-harness@codex-harness
+codex plugin marketplace add https://github.com/shqkel/codex-harness.git
+codex plugin add codex-sharness@codex-sharness
 ```
 
 ハーネスを適用するプロジェクトを **新しい Codex セッション**で開き、次を入力します。
@@ -32,18 +34,18 @@ codex plugin add codex-harness@codex-harness
 $harness 新しいプロジェクトの資料整理について短いブログ記事を書き、article.md に保存して。
 ```
 
-`$harness` または `$codex-harness:harness` を明示的に呼び出すと、通常のコンテンツ作成も同時に依頼された場合でも、**現在の対象プロジェクトに継続して使えるハーネスを既定で構築または更新**してからその作業を行います。読み取り専用の作業やハーネスを構築しないよう明示した依頼は、その制限を優先します。エージェント定義は対象プロジェクトの `.codex/agents/*.toml`、再利用スキルは `.agents/skills/` に置きます。必要に応じて `AGENTS.md` のポインター、プロジェクト設定、実行記録も作成します。Codex を対象プロジェクトから起動すると、ネイティブエージェントもプラグインキャッシュではなくそこで作業します。プラグインのインストールだけではプロジェクトファイルは作成されません。定義済みの5役チームは、任意の[プロジェクトインストーラー](#別のプロジェクトへのインストール任意)で導入できます。
+`$harness` または `$codex-sharness:harness` を明示的に呼び出すと、通常のコンテンツ作成も同時に依頼された場合でも、**現在の対象プロジェクトに継続して使えるハーネスを既定で構築または更新**してからその作業を行います。読み取り専用の作業やハーネスを構築しないよう明示した依頼は、その制限を優先します。エージェント定義は対象プロジェクトの `.codex/agents/*.toml`、再利用スキルは `.agents/skills/` に置きます。必要に応じて `AGENTS.md` のポインター、プロジェクト設定、実行記録も作成します。Codex を対象プロジェクトから起動すると、ネイティブエージェントもプラグインキャッシュではなくそこで作業します。プラグインのインストールだけではプロジェクトファイルは作成されません。定義済みの5役チームは、任意の[プロジェクトインストーラー](#別のプロジェクトへのインストール任意)で導入できます。
 
 エージェントを使う前に `codex -C /absolute/path/to/project` で対象プロジェクトから Codex を起動してください。ネイティブ spawn に個別の `cwd` 引数はなく、親のプロジェクトセッションの作業ディレクトリを引き継ぎます。別の場所から始めたセッションでも明示的な workdir で対象に構成ファイルを作れますが、エージェントの実行は対象プロジェクトで新しいセッションを開いてください。保護されたディレクトリへの書き込み失敗については [Quickstart のトラブルシューティング](docs/quickstart.md#troubleshooting) を参照してください。
 
-コマンドの構文は Codex CLI **0.153.4** で確認しました。マーケットプレイスを追加した後、CLI の `/plugins` から **Codex Harness → Harness for Codex → Install** を選択してもインストールできます。その後、新しいセッションを開始します。デスクトップアプリ、ローカルリポジトリからのインストール、トラブルシューティングは [Quickstart](docs/quickstart.md#install-as-a-plugin-recommended) を参照してください。[公式プラグインガイド](https://learn.chatgpt.com/docs/plugins)。
+コマンドの構文は Codex CLI **0.153.4** で確認しました。マーケットプレイスを追加した後、CLI の `/plugins` から **Codex Sharness → Sharness for Codex → Install** を選択してもインストールできます。その後、新しいセッションを開始します。デスクトップアプリ、ローカルリポジトリからのインストール、トラブルシューティングは [Quickstart](docs/quickstart.md#install-as-a-plugin-recommended) を参照してください。[公式プラグインガイド](https://learn.chatgpt.com/docs/plugins)。
 
 ## ローカルリポジトリで開発する
 
 リポジトリを取得します。
 
 ```bash
-git clone https://github.com/revfactory/codex-harness.git
+git clone https://github.com/shqkel/codex-harness.git
 cd codex-harness
 ```
 
