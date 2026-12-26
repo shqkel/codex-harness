@@ -29,10 +29,10 @@ Phase 2에서 패턴을 실제 도메인에 적용하거나 Phase 5에서 작업
 
 역할 여섯 개를 동시에 띄울 필요는 없다. 장기 집필에서 반복되는 역할만 TOML로 보관하고 짧은 검토는 기본 역할을 재사용한다.
 
-커스텀 역할 예: `.codex/agents/worldbuilder.toml`
+커스텀 역할 예: `.codex/agents/sf-novel_worldbuilder.toml`
 
 ```toml
-name = "worldbuilder"
+name = "sf-novel_worldbuilder"
 description = "소설의 물리·사회·기술 설정을 일관된 세계관으로 정리한다."
 sandbox_mode = "workspace-write"
 developer_instructions = """

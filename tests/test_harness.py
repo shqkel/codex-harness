@@ -241,6 +241,33 @@ env = { EXTRA = "existing value" }
                 self.run_cli(INSTALL, "--target", project, success=False)
                 self.assertEqual(snapshot(self.directory), before)
 
+    def test_install_merges_through_instructions_link_in_same_directory(self) -> None:
+        claude = self.project / "CLAUDE.md"
+        claude.write_text("# Shared instructions\n", encoding="utf-8")
+        link = self.project / "AGENTS.md"
+        link.symlink_to("CLAUDE.md")
+        self.install()
+        self.assertTrue(link.is_symlink())
+        self.assertEqual(os.readlink(link), "CLAUDE.md")
+        text = claude.read_text(encoding="utf-8")
+        self.assertTrue(text.startswith("# Shared instructions\n"))
+        self.assertEqual(text.count("<!-- codex-harness:start -->"), 1)
+        before = snapshot(self.project)
+        self.install()
+        self.assertEqual(snapshot(self.project), before)
+        self.validate()
+
+    def test_install_rejects_broken_or_nested_instructions_link(self) -> None:
+        for index, target in enumerate(("missing.md", "docs/CLAUDE.md")):
+            with self.subTest(target=target):
+                project = self.directory / f"link-{index}"
+                (project / "docs").mkdir(parents=True)
+                (project / "docs/CLAUDE.md").write_text("Nested\n", encoding="utf-8")
+                (project / "AGENTS.md").symlink_to(target)
+                before = snapshot(project)
+                self.run_cli(INSTALL, "--target", project, success=False)
+                self.assertEqual(snapshot(project), before)
+
     def test_file_write_failure_rolls_back_earlier_created_files(self) -> None:
         helper = self.file_helper()
         first = self.project / "generated" / "first.txt"
@@ -320,7 +347,7 @@ env = { EXTRA = "existing value" }
         self.assertEqual(snapshot(self.project), before)
 
     def test_create_agent_rejects_invalid_names_without_writes(self) -> None:
-        for name in ("../escape", "nested/agent", "with-dash", "UpperCase", "with space", "1agent", ""):
+        for name in ("../escape", "nested/agent", "dotted.name", "-leading", "UpperCase", "with space", "1agent", ""):
             with self.subTest(name=name):
                 before = snapshot(self.directory)
                 self.create_agent(name, success=False)
@@ -330,6 +357,36 @@ env = { EXTRA = "existing value" }
         before = snapshot(self.project)
         self.create_agent("dry_run_reviewer", "--dry-run")
         self.assertEqual(snapshot(self.project), before)
+
+    def test_harness_prefixed_names_are_created_and_validated(self) -> None:
+        self.create_agent("rapid-learner_note-writer")
+        path = self.project / ".codex/agents/rapid-learner_note-writer.toml"
+        self.assertEqual(tomllib.loads(path.read_text(encoding="utf-8"))["name"], path.stem)
+        for name in ("rapid-learner", "rapid-learner.review", "rapid-learner.fact-check"):
+            skill = self.project / ".agents/skills" / name
+            skill.mkdir(parents=True)
+            (skill / "SKILL.md").write_text(f'---\nname: {name}\ndescription: "Run the harness."\n---\n', encoding="utf-8")
+        self.assertNotIn("WARNING", self.validate().stdout)
+
+    def test_validate_rejects_malformed_skill_action_names(self) -> None:
+        for name in ("a.b.c", "a.", "a..b", "a_b", "a.-b"):
+            with self.subTest(name=name):
+                project = self.directory / f"skill-{name}"
+                skill = project / ".agents/skills" / name
+                skill.mkdir(parents=True)
+                (skill / "SKILL.md").write_text(f'---\nname: {name}\ndescription: "Run the harness."\n---\n', encoding="utf-8")
+                self.assertIn("Skill name", self.run_cli(VALIDATE, "--project", project, success=False).stderr)
+
+    def test_validate_warns_when_agent_name_differs_from_filename(self) -> None:
+        self.create_agent("demo_writer")
+        agents = self.project / ".codex/agents"
+        (agents / "demo_writer.toml").rename(agents / "writer.toml")
+        self.assertIn("differs from its filename", self.validate().stdout)
+
+    def test_seed_and_example_agents_match_their_filenames(self) -> None:
+        for root in (ROOT, ROOT / "examples/service-migration"):
+            for path in (root / ".codex/agents").glob("*.toml"):
+                self.assertEqual(tomllib.loads(path.read_text(encoding="utf-8"))["name"], path.stem)
 
     def test_validate_rejects_missing_agent_required_fields(self) -> None:
         self.install()

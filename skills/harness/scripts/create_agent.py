@@ -12,14 +12,14 @@ import tomllib
 
 from common import agent_names, apply_files, existing_bytes, safe_path
 
-NAME = re.compile(r"[a-z][a-z0-9_]{1,62}\Z")
+NAME = re.compile(r"[a-z][a-z0-9_-]{1,62}\Z")
 
 
 def render_agent(name: str, description: str, instructions: str,
                  sandbox_mode: str | None = None, model: str | None = None,
                  reasoning_effort: str | None = None) -> str:
     if not NAME.fullmatch(name):
-        raise ValueError("Agent name must be 2-63 lowercase snake_case characters, starting with a letter.")
+        raise ValueError("Agent name must be 2-63 lowercase letters, digits, underscores or hyphens, starting with a letter; use {harness}_{role}.")
     fields = {"name": name, "description": description,
               "developer_instructions": instructions}
     if not all(value.strip() for value in fields.values()):

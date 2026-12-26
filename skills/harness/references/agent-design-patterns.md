@@ -48,10 +48,10 @@ Codex는 기본적으로 서브에이전트를 지원한다. 프로젝트에서 
 
 ## 커스텀 에이전트 TOML
 
-프로젝트의 `.codex/agents/domain_worker.toml` 예시다. 모델을 생략하여 부모 모델과 추론 수준을 상속한다.
+프로젝트의 `.codex/agents/rapid-learner_note-writer.toml` 예시다. 모델을 생략하여 부모 모델과 추론 수준을 상속한다.
 
 ```toml
-name = "domain_worker"
+name = "rapid-learner_note-writer"
 description = "도메인 변환 규칙을 배정된 파일에 구현한다."
 sandbox_mode = "workspace-write"
 developer_instructions = """

@@ -3,7 +3,7 @@
   "tasks": [
     {
       "id": "01",
-      "role": "service_contract_mapper",
+      "role": "service-migration_contract-mapper",
       "dependencies": [],
       "ownership": [],
       "acceptance": [
@@ -27,7 +27,7 @@
     },
     {
       "id": "02",
-      "role": "service_contract_mapper",
+      "role": "service-migration_contract-mapper",
       "dependencies": [],
       "ownership": [],
       "acceptance": [
@@ -51,7 +51,7 @@
     },
     {
       "id": "03",
-      "role": "service_contract_migrator",
+      "role": "service-migration_contract-migrator",
       "dependencies": [
         "01",
         "02"
@@ -80,7 +80,7 @@
     },
     {
       "id": "04",
-      "role": "service_contract_migrator",
+      "role": "service-migration_contract-migrator",
       "dependencies": [
         "03"
       ],

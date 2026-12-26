@@ -29,6 +29,21 @@ def merge_instructions(current: str, block: str) -> str:
     return current[:start] + block.rstrip("\n") + current[end + len(END):]
 
 
+def instructions_path(target: Path) -> Path:
+    """Follow AGENTS.md only when it links to a regular file in the same directory.
+
+    Projects shared with Claude Code may keep AGENTS.md -> CLAUDE.md. Merge into
+    the linked file so the link survives; any other link is still refused.
+    """
+    path = target / "AGENTS.md"
+    if path.is_symlink():
+        resolved = path.resolve()
+        if resolved.parent != target or not resolved.is_file():
+            raise ValueError(f"Refusing AGENTS.md link outside the project directory: {path}")
+        return resolved
+    return path
+
+
 def merge_config(current: str) -> str:
     data = tomllib.loads(current)
     agents = data.get("agents", {})
@@ -91,7 +106,7 @@ def install(target: Path, *, dry_run: bool = False) -> list[Path]:
             raise ValueError(f"Conflicting existing file (left unchanged): {path}")
         payload[path] = content
     for name, merge in (("AGENTS.md", merge_instructions), (".codex/config.toml", merge_config)):
-        path = target / name
+        path = instructions_path(target) if name == "AGENTS.md" else target / name
         previous = existing_bytes(path)
         current = previous.decode("utf-8") if previous is not None else ""
         result = (merge(current, (SKILL / "assets" / "AGENTS.md").read_text(encoding="utf-8"))

@@ -47,7 +47,9 @@ class CommunicationTests(unittest.TestCase):
         self.assertEqual(event["delivery"], "recorded")
         self.assertEqual(event["task_id"], "01")
         self.assertEqual(self.events(), [event])
-        self.assertFalse((self.project / ".harness").exists())
+        # Logging alone must not create a run ledger or the retired shared folder.
+        self.assertFalse((self.project / ".harness/runs").exists())
+        self.assertFalse((self.project / "_workspace").exists())
 
     def test_answer_and_ack_link_original_message(self):
         question = self.log("Which response field is canonical?", kind="question")

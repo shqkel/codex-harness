@@ -11,8 +11,8 @@ import sys
 import tomllib
 from urllib.parse import unquote, urlsplit
 
-AGENT_NAME = re.compile(r"[a-z][a-z0-9_]{1,62}\Z")
-SKILL_NAME = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*\Z")
+AGENT_NAME = re.compile(r"[a-z][a-z0-9_-]{1,62}\Z")
+SKILL_NAME = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*(?:\.[a-z0-9]+(?:-[a-z0-9]+)*)?\Z")
 STALE = re.compile(r"\b(?:TeamCreate|TeamDelete|TaskCreate|TaskUpdate|SendMessage|CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS)\b|\.claude/(?:agents|skills)/|\bclaude -p\b|run_in_background\s*[:=]|model:\s*[\"']?opus\b")
 MARKDOWN_LINK = re.compile(r"\[[^\]\n]*\]\(\s*(<[^>]+>|[^\s)]+)(?:\s+\"[^\"]*\")?\s*\)")
 
@@ -180,10 +180,12 @@ def validate_project(project: Path) -> tuple[list[str], list[str], int, int]:
                 if not isinstance(data.get(key), str) or not data[key].strip():
                     raise ValueError(f"Missing required non-empty agent string: {key}")
             if not AGENT_NAME.fullmatch(data["name"]):
-                raise ValueError("Agent name must be lowercase snake_case (2-63 characters).")
+                raise ValueError("Agent name must use lowercase letters, digits, underscores or hyphens (2-63 characters).")
             if data["name"] in agents_seen:
                 raise ValueError(f"Duplicate agent name {data['name']} in {agents_seen[data['name']]}")
             agents_seen[data["name"]] = path
+            if data["name"] != path.stem:
+                warnings.append(f"{path}: agent name {data['name']} differs from its filename; Codex resolves the TOML name.")
             if "sandbox_mode" in data and data["sandbox_mode"] not in {"read-only", "workspace-write", "danger-full-access"}:
                 raise ValueError("Invalid agent sandbox_mode.")
         except (OSError, ValueError) as exc:
@@ -194,7 +196,7 @@ def validate_project(project: Path) -> tuple[list[str], list[str], int, int]:
             fields = read_frontmatter(path.read_text(encoding="utf-8"))
             name = fields["name"]
             if len(name) > 64 or not SKILL_NAME.fullmatch(name) or name != path.parent.name:
-                raise ValueError("Skill name must be lowercase hyphenated, <=64 characters, and match its directory.")
+                raise ValueError("Skill name must be {harness} or {harness}.{action} in lowercase kebab-case, <=64 characters, and match its directory.")
             if name in skills_seen:
                 raise ValueError(f"Duplicate skill name: {name}")
             skills_seen.add(name)
