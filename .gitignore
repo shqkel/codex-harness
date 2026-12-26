@@ -2,8 +2,8 @@
 __pycache__/
 *.py[cod]
 .harness/runs/
-_workspace/communications/
-_workspace/live-tests/
+.harness/communications/
+.harness/live-tests/
 .coverage
 .pytest_cache/
 # Commit native .codex/agents and .agents/skills. Keep transient state local.

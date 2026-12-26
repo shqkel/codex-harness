@@ -38,7 +38,7 @@ class CommunicationTests(unittest.TestCase):
         return json.loads(self.cli(*args).stdout)
 
     def events(self):
-        return [json.loads(line) for line in (self.project / "_workspace/communications/test-run.jsonl").read_text().splitlines()]
+        return [json.loads(line) for line in (self.project / ".harness/communications/test-run.jsonl").read_text().splitlines()]
 
     def test_unicode_multiline_message_is_one_jsonl_event(self):
         body = 'API 계약 발견: "profile"\n수정이 필요합니다. 日本語 \\ newline'
@@ -65,7 +65,7 @@ class CommunicationTests(unittest.TestCase):
 
     def test_answer_requires_correlation(self):
         self.cli("log", "--sender", "a", "--recipient", "b", "--kind", "answer", "--body", "Missing reference", ok=False)
-        self.assertFalse((self.project / "_workspace/communications/test-run.jsonl").exists())
+        self.assertFalse((self.project / ".harness/communications/test-run.jsonl").exists())
 
     def test_independent_processes_do_not_lose_messages(self):
         with ThreadPoolExecutor(max_workers=8) as pool:
@@ -79,23 +79,23 @@ class CommunicationTests(unittest.TestCase):
     def test_exports_are_separate_and_do_not_change_delivery(self):
         self.log("A discovery", delivery="sent")
         before = self.events()
-        output = self.project / "_workspace/communications/test-run.md"
+        output = self.project / ".harness/communications/test-run.md"
         self.cli("view", "--output", str(output))
         self.assertIn("A discovery", output.read_text())
         self.assertIn("worker_a", output.read_text())
         self.assertEqual(before, self.events())
         self.assertEqual(self.cli("view", "--format", "jsonl").stdout,
-                         (self.project / "_workspace/communications/test-run.jsonl").read_text())
+                         (self.project / ".harness/communications/test-run.jsonl").read_text())
 
     def test_export_cannot_overwrite_log(self):
         self.log("Keep this record")
         before = self.events()
-        self.cli("view", "--output", str(self.project / "_workspace/communications/test-run.jsonl"), ok=False)
+        self.cli("view", "--output", str(self.project / ".harness/communications/test-run.jsonl"), ok=False)
         self.assertEqual(before, self.events())
 
     def test_corrupt_tail_is_reported_without_appending(self):
         self.log("Original")
-        path = self.project / "_workspace/communications/test-run.jsonl"
+        path = self.project / ".harness/communications/test-run.jsonl"
         with path.open("a") as stream:
             stream.write('{"broken":')
         before = path.read_bytes()
@@ -113,7 +113,7 @@ class CommunicationTests(unittest.TestCase):
     def test_destination_symlink_is_rejected(self):
         outside = self.project / "outside"
         outside.mkdir()
-        (self.project / "_workspace").symlink_to(outside, target_is_directory=True)
+        (self.project / ".harness").symlink_to(outside, target_is_directory=True)
         self.cli("log", "--sender", "a", "--recipient", "b", "--kind", "progress", "--body", "Must not write", ok=False)
         self.assertEqual(list(outside.iterdir()), [])
 

@@ -107,7 +107,7 @@ scripts/validate.py               저장소 검증 진입점
 tests/                            설치·검증 도구 자동 테스트
 docs/                             사용법, 아키텍처, 마이그레이션, 호환성
 .harness/runs/<run-id>/            실행 장부·입력 패킷·결과·에이전트 레지스트리
-_workspace/communications/         메시지 JSONL 기록과 선택적 내보내기
+.harness/communications/         메시지 JSONL 기록과 선택적 내보내기
 ```
 
 이 저장소의 `.agents/skills/harness`는 프로젝트 탐색을 위해 `skills/harness`를 가리킵니다. 플러그인과 프로젝트가 같은 원본을 사용하므로 스킬 복사본을 중복 관리하지 않습니다. 설치 도구는 이 링크를 통해 원본을 읽고 대상 프로젝트의 `.agents/skills/harness/`에 실제 파일을 복사합니다. 설치된 프로젝트에는 심볼릭 링크가 필요하지 않습니다.
@@ -127,11 +127,11 @@ python3 .agents/skills/harness/scripts/run.py --project . ready --run project-v1
 python3 .agents/skills/harness/scripts/run.py --project . status --run project-v1
 ```
 
-작업자는 영향을 주는 발견을 먼저 알리고, 동료에게 필요한 사실을 구체적으로 질문하며 신속히 답합니다. 선행 입력 준비와 인계도 전달하되 계약과 소유권은 부모가 확정합니다. 중요한 메시지는 `_workspace/communications/<run-id>.jsonl`에 명시적으로 기록합니다. 발신 기록 → 실제 네이티브 전송 → 전송 결과 기록 순서를 따르고 답변은 원래 이벤트 ID에 연결합니다. 읽기 전용 역할은 부모에게 기록·전달을 요청합니다. 로그 도구가 메시지를 보내거나 Codex 내부 대화를 자동 수집하지는 않습니다.
+작업자는 영향을 주는 발견을 먼저 알리고, 동료에게 필요한 사실을 구체적으로 질문하며 신속히 답합니다. 선행 입력 준비와 인계도 전달하되 계약과 소유권은 부모가 확정합니다. 중요한 메시지는 `.harness/communications/<run-id>.jsonl`에 명시적으로 기록합니다. 발신 기록 → 실제 네이티브 전송 → 전송 결과 기록 순서를 따르고 답변은 원래 이벤트 ID에 연결합니다. 읽기 전용 역할은 부모에게 기록·전달을 요청합니다. 로그 도구가 메시지를 보내거나 Codex 내부 대화를 자동 수집하지는 않습니다.
 
 ```bash
 python3 .agents/skills/harness/scripts/communication.py --project . --run project-v1 view \
-  --format markdown --output _workspace/communications/project-v1.md
+  --format markdown --output .harness/communications/project-v1.md
 python3 .agents/skills/harness/scripts/validate.py --project . --run project-v1 --complete
 ```
 
@@ -155,7 +155,7 @@ python3 -m unittest discover -s tests -v
 실제 네이티브 실행을 확인하려면 인증된 Codex 클라이언트가 있는 환경에서 이 저장소 루트의 다음 명령을 실행하세요. 대상은 새 디렉터리로 지정합니다.
 
 ```bash
-python3 scripts/live_smoke.py run --target _workspace/live-tests/NEW_ID
+python3 scripts/live_smoke.py run --target .harness/live-tests/NEW_ID
 ```
 
 이 스크립트는 커스텀 워커 2개, 차단된 작업과 완료 검사 실패, 입력 수정 후 재개·변경 없는 결과 재사용, QA 단언 2개를 확인합니다. 제한 시간은 1,200초이며 기본 CI에는 포함되지 않습니다. 실제 대화 기록·파일·검사 결과를 확인해야 하며 명령 안내 자체가 통과 기록은 아닙니다.

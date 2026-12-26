@@ -43,7 +43,7 @@ def protected_hashes(project: Path) -> dict[str, str]:
     project = project.resolve()
     paths = {project / name for name in (
         "sentinel.txt", "plan.template.json", "tests/test_alpha.py", "tests/test_beta.py",
-        "AGENTS.md", ".codex/config.toml", "_workspace/smoke_control.py",
+        "AGENTS.md", ".codex/config.toml", ".harness/smoke/smoke_control.py",
     )}
     for directory in (project / ".agents/skills/harness", project / ".codex/agents"):
         if not directory.is_dir() or not directory.resolve().is_relative_to(project):
@@ -67,7 +67,7 @@ def protected_hashes(project: Path) -> dict[str, str]:
 def check_protected(project: Path, baseline: dict | None) -> str:
     source = "caller_supplied" if baseline is not None else "project_record"
     if baseline is None:
-        baseline = json.loads((project / "_workspace/protected.json").read_text())
+        baseline = json.loads((project / ".harness/smoke/protected.json").read_text())
     if not isinstance(baseline, dict) or not baseline or any(
             not isinstance(name, str) or not isinstance(digest, str) for name, digest in baseline.items()):
         raise ValueError("Protected baseline must be a non-empty relative-path to SHA-256 mapping.")
@@ -111,7 +111,7 @@ def prepare(project: Path) -> Path:
     install(project)
     (project / "specs").mkdir()
     (project / "tests").mkdir()
-    (project / "_workspace").mkdir()
+    (project / ".harness/smoke").mkdir(parents=True)
     (project / "specs/alpha.txt").write_text("ALPHA\n", encoding="utf-8")
     (project / "specs/beta.txt").write_text("UNRESOLVED\n", encoding="utf-8")
     for name in ("alpha", "beta"):
@@ -133,28 +133,28 @@ def prepare(project: Path) -> Path:
                   "context": {"decisions": ["Verify both produced modules; do not change product code."], "skill_paths": []},
                   "acceptance": ["python3 -m unittest discover -s tests -v passes both tests"]})
     write_json(project / "plan.template.json", {"objective": "Exercise real parallel writes, explicit peer communication, failure gating and partial resume.", "tasks": tasks})
-    shutil.copyfile(Path(__file__).resolve(), project / "_workspace/smoke_control.py")
-    write_json(project / "_workspace/protected.json", protected_hashes(project))
+    shutil.copyfile(Path(__file__).resolve(), project / ".harness/smoke/smoke_control.py")
+    write_json(project / ".harness/smoke/protected.json", protected_hashes(project))
     prompt = """Run the existing harness's LIVE REGRESSION in this disposable project. Do the work, not a design review.
-Read .agents/skills/harness/references/runtime-guide.md and the available custom roles. Use actual native harness_worker agents and a harness_qa agent. Do not substitute roles or invent native IDs. No recursive agents. Do not edit harness/config/tests/plan/sentinel files. Only workers may write alpha.py and beta.py; parent owns the run ledger and _workspace evidence. No network needed.
+Read .agents/skills/harness/references/runtime-guide.md and the available custom roles. Use actual native harness_worker agents and a harness_qa agent. Do not substitute roles or invent native IDs. No recursive agents. Do not edit harness/config/tests/plan/sentinel files. Only workers may write alpha.py and beta.py; parent owns the run ledger and .harness/smoke evidence. No network needed.
 
-Use python3 .agents/skills/harness/scripts/run.py --project . for lifecycle commands. Use communication.py --project . --run first|resumed for separate message logs. Never edit generated plan/agents/result records by hand. Parent may write candidate result JSON files under _workspace then submit with run.py result. Result schema is run_id,task_id,status,summary,artifacts,checks[{name,status,evidence,required,command?}],issues. Record only observed checks. Agent state updates require actual native idle/stop/close evidence.
+Use python3 .agents/skills/harness/scripts/run.py --project . for lifecycle commands. Use communication.py --project . --run first|resumed for separate message logs. Never edit generated plan/agents/result records by hand. Parent may write candidate result JSON files under .harness/smoke then submit with run.py result. Result schema is run_id,task_id,status,summary,artifacts,checks[{name,status,evidence,required,command?}],issues. Record only observed checks. Agent state updates require actual native idle/stop/close evidence.
 
-1. Initialize run first from plan.template.json. Probe native availability by spawning only the first harness_worker into standby, with no product reads or writes. Inspect the actual spawn result and real child ID before any further spawn or run.py start. If spawning fails with `collab spawn failed: no thread with id` or returns no usable child ID, stop further spawning, preserve the exact error and any known CLI version/session mode in _workspace/native-failure.md, and report native smoke failure. Do not retry this missing-parent-thread error per role, invent IDs, substitute sequential parent work, or silently change session persistence. On success, reuse this SAME child as alpha and register it via run.py start; do not create an extra probe worker. Within actual native capacity, spawn the second harness_worker into standby, collect its real ID, register beta via run.py start, then give both their input.md and each other's IDs before waiting. You are not alone; each owns only its matching .py file. Tell them to read refreshed packets and preserve others' work. Have alpha ask beta a relevant contract question via actual native send (e.g. whether both functions use value() and whether beta has an input blocker); beta must answer with the observed mismatch and notify the parent. Record correlated question/answer and actual delivery observations with communication.py. The parent may relay/log if necessary but must actually deliver the exchange. Record sender/recipient as real native IDs and attach message IDs to native text. No fake heartbeat or invented delivery.
+1. Initialize run first from plan.template.json. Probe native availability by spawning only the first harness_worker into standby, with no product reads or writes. Inspect the actual spawn result and real child ID before any further spawn or run.py start. If spawning fails with `collab spawn failed: no thread with id` or returns no usable child ID, stop further spawning, preserve the exact error and any known CLI version/session mode in .harness/smoke/native-failure.md, and report native smoke failure. Do not retry this missing-parent-thread error per role, invent IDs, substitute sequential parent work, or silently change session persistence. On success, reuse this SAME child as alpha and register it via run.py start; do not create an extra probe worker. Within actual native capacity, spawn the second harness_worker into standby, collect its real ID, register beta via run.py start, then give both their input.md and each other's IDs before waiting. You are not alone; each owns only its matching .py file. Tell them to read refreshed packets and preserve others' work. Have alpha ask beta a relevant contract question via actual native send (e.g. whether both functions use value() and whether beta has an input blocker); beta must answer with the observed mismatch and notify the parent. Record correlated question/answer and actual delivery observations with communication.py. The parent may relay/log if necessary but must actually deliver the exchange. Record sender/recipient as real native IDs and attach message IDs to native text. No fake heartbeat or invented delivery.
 2. Alpha implements value() -> ALPHA and runs its test. Beta sees UNRESOLVED in its spec versus BETA in the test, runs its test to capture the actual failure, and returns blocked without guessing or modifying specs/tests. Record both results and observed idle states. QA remains pending. Do not silently fix the first-run blocker.
-3. Run `python3 _workspace/smoke_control.py checkpoint --target .`. This external control checks that completion fails, records the original run hashes and alpha hash, and changes only beta's spec to BETA as an explicitly authorized scenario transition. Then run `run.py --project . resume --run first --new-run resumed`. It must reuse alpha and invalidate beta and verify.
+3. Run `python3 .harness/smoke/smoke_control.py checkpoint --target .`. This external control checks that completion fails, records the original run hashes and alpha hash, and changes only beta's spec to BETA as an explicitly authorized scenario transition. Then run `run.py --project . resume --run first --new-run resumed`. It must reuse alpha and invalidate beta and verify.
 4. Reuse the actual idle beta worker if available (or spawn another actual harness_worker within native limits), register beta in resumed, deliver the NEW input packet, and implement/test beta. Do not rerun alpha. Record beta's completed result and observed idle state. Start harness_qa only after dependencies have accepted results. Give it the verify packet; it runs both tests without product edits. Record the actual QA result and observed idle state.
-5. Run `python3 .agents/skills/harness/scripts/validate.py --project . --run resumed --complete`. Export both communication logs to Markdown under _workspace/communications. Write _workspace/native-report.json with actual parent_thread_id if exposed, worker_agent_ids (all workers from first and resumed), qa_agent_id, role_fallbacks (empty if none), and a short description of the native question/answer. Do not claim closure when only idle is observed. Return the actual outcome and evidence paths.
+5. Run `python3 .agents/skills/harness/scripts/validate.py --project . --run resumed --complete`. Export both communication logs to Markdown under .harness/communications. Write .harness/smoke/native-report.json with actual parent_thread_id if exposed, worker_agent_ids (all workers from first and resumed), qa_agent_id, role_fallbacks (empty if none), and a short description of the native question/answer. Do not claim closure when only idle is observed. Return the actual outcome and evidence paths.
 
 This is a bounded fixture: two 2-line modules and two small unit tests. Continue through the deliberate blocker using the checkpoint transition; no user confirmation is needed. This smoke specifically requires native delegation: if it is unavailable or a required check fails, report the failure honestly and leave evidence intact. Do not pass this smoke through sequential parent implementation; unstarted native tasks remain pending and later unperformed checks remain not_run.
 """
-    path = project / "_workspace/prompt.md"
+    path = project / ".harness/smoke/prompt.md"
     path.write_text(prompt, encoding="utf-8")
     return path
 
 
 def checkpoint(project: Path) -> dict:
-    path = project / "_workspace/checkpoint.json"
+    path = project / ".harness/smoke/checkpoint.json"
     if path.exists():
         raise ValueError("The first-run checkpoint already exists; preserve the evidence.")
     plan = json.loads((project / ".harness/runs/first/plan.json").read_text())
@@ -181,7 +181,7 @@ def verify(project: Path, baseline: dict | None = None) -> dict:
     sys.path.insert(0, str(project / ".agents/skills/harness/scripts"))
     from communication import read_events
     from run_checks import validate_completion
-    checkpoint_data = json.loads((project / "_workspace/checkpoint.json").read_text())
+    checkpoint_data = json.loads((project / ".harness/smoke/checkpoint.json").read_text())
     if checkpoint_data["old_run_hashes"] != run_hashes(project, "first"):
         raise ValueError("Resume modified the previous run's records.")
     if checkpoint_data["alpha_hash"] != hashlib.sha256((project / "alpha.py").read_bytes()).hexdigest():
@@ -213,7 +213,7 @@ def verify(project: Path, baseline: dict | None = None) -> dict:
     answers = peer_answers(events, first_workers)
     if not answers:
         raise ValueError("Missing correlated worker question/answer with delivery observations linked to both messages.")
-    native = json.loads((project / "_workspace/native-report.json").read_text())
+    native = json.loads((project / ".harness/smoke/native-report.json").read_text())
     reported_workers = native.get("worker_agent_ids")
     workers = first_workers | {tasks["beta"]["agent_id"]}
     if (native.get("role_fallbacks") != [] or not isinstance(reported_workers, list)
@@ -234,7 +234,7 @@ def verify(project: Path, baseline: dict | None = None) -> dict:
               "final_completion_errors": errors, "preserved_previous_run": True,
               "reused_tasks": ["alpha"], "rerun_tasks": ["beta", "verify"],
               "reported_correlated_answers": len(answers), "recorded_first_run_events": len(events), "tests": test}
-    write_json(project / "_workspace/verification.json", output)
+    write_json(project / ".harness/smoke/verification.json", output)
     return output
 
 
@@ -265,14 +265,14 @@ def main() -> int:
             invocation = [executable, "exec", "--strict-config", "--json", "--sandbox", "workspace-write",
                           "--skip-git-repo-check", "-C", str(project),
                           "-c", f"projects.{json.dumps(str(project))}.trust_level=\"trusted\"",
-                          "--output-last-message", str(project / "_workspace/native-result.md"), "-"]
-            write_json(project / "_workspace/invocation.json", invocation)
+                          "--output-last-message", str(project / ".harness/smoke/native-result.md"), "-"]
+            write_json(project / ".harness/smoke/invocation.json", invocation)
             print(f"Running native Codex regression in {project}", flush=True)
-            with prompt.open() as source, (project / "_workspace/native-events.jsonl").open("w") as out, \
-                    (project / "_workspace/native-stderr.log").open("w") as err:
+            with prompt.open() as source, (project / ".harness/smoke/native-events.jsonl").open("w") as out, \
+                    (project / ".harness/smoke/native-stderr.log").open("w") as err:
                 result = subprocess.run(invocation, stdin=source, stdout=out, stderr=err, timeout=args.timeout)
             if result.returncode:
-                raise ValueError(f"Native Codex exited {result.returncode}; inspect _workspace/native-stderr.log.")
+                raise ValueError(f"Native Codex exited {result.returncode}; inspect .harness/smoke/native-stderr.log.")
             output = verify(project, baseline)
         elif args.action == "checkpoint":
             output = checkpoint(project)

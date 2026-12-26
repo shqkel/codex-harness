@@ -387,7 +387,7 @@ def record_result(project: Path, run_id: str, task_id: str, result_file: Path) -
             if not errors:
                 managed = [directory / "plan.json", directory / "agents.json",
                            directory / f"task-{task_id}" / "result.json",
-                           project / "_workspace" / "communications" / f"{run_id}.jsonl"]
+                           project / ".harness" / "communications" / f"{run_id}.jsonl"]
                 for relative in result["artifacts"]:
                     artifact = project_path(project, relative)
                     if any(path == artifact or path.is_relative_to(artifact) for path in managed):

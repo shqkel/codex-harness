@@ -78,7 +78,7 @@ If native spawning is unavailable or fails, the parent can complete suitable sub
 
 ## Local helpers and native runtime actions
 
-`run.py` manages v2 run plans, input fingerprints, refreshed packets, results, and a separate agent registry. Directory fingerprints omit common runtime caches (`__pycache__`, `.pytest_cache`, `.mypy_cache`, `.ruff_cache`), `.DS_Store`, and `.pyc`/`.pyo`; an explicitly named file input is still fingerprinted. `communication.py` appends explicit events under `_workspace/communications/` and can export them. Their filesystem state does not spawn or stop native agents, release slots, or transmit messages. The parent pairs local records with actual runtime tool outcomes.
+`run.py` manages v2 run plans, input fingerprints, refreshed packets, results, and a separate agent registry. Directory fingerprints omit common runtime caches (`__pycache__`, `.pytest_cache`, `.mypy_cache`, `.ruff_cache`), `.DS_Store`, and `.pyc`/`.pyo`; an explicitly named file input is still fingerprinted. `communication.py` appends explicit events under `.harness/communications/` and can export them. Their filesystem state does not spawn or stop native agents, release slots, or transmit messages. The parent pairs local records with actual runtime tool outcomes.
 
 Use native tool schemas from the active session; no universal fork flag or peer-message API is assumed. Related agent reuse requires a refreshed packet and a supported follow-up action. Independent reviewers may use fresh context when the runtime supports it. A stop request must be followed by an observed stop or idle acknowledgment before write ownership moves.
 

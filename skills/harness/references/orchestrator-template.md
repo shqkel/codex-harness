@@ -59,7 +59,7 @@ description: "{도메인}의 {산출물}을 생성·검증한다. {시작 표현
     └── result.json
 ```
 
-읽기 전용 에이전트는 파일을 쓰도록 강요하지 않고 결과·중요 메시지를 반환한다. 메인이 해당 결과와 통신 사건을 기록한다. 워커는 자기 작업 디렉토리와 할당된 제품 파일만 수정하며, 통신 기록은 communication.py로 공유 `_workspace/communications/<run-id>.jsonl`에 추가한다. 공유 장부·로그를 직접 편집하지 않는다.
+읽기 전용 에이전트는 파일을 쓰도록 강요하지 않고 결과·중요 메시지를 반환한다. 메인이 해당 결과와 통신 사건을 기록한다. 워커는 자기 작업 디렉토리와 할당된 제품 파일만 수정하며, 통신 기록은 communication.py로 공유 `.harness/communications/<run-id>.jsonl`에 추가한다. 공유 장부·로그를 직접 편집하지 않는다.
 
 `run.py init --plan-file`에 전달할 계획 예시다. init이 schema_version 2, project_root, 입력·계약 지문, 작업 초기 상태를 기록한다. 실제 경로로 바꾼 뒤 사용한다:
 

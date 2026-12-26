@@ -20,7 +20,7 @@ DELIVERIES = {"recorded", "sent", "received", "failed"}
 
 
 def log_path(project: Path, run_id: str) -> Path:
-    return safe_path(project.expanduser().resolve() / "_workspace" / "communications" / f"{checked_id(run_id)}.jsonl")
+    return safe_path(project.expanduser().resolve() / ".harness" / "communications" / f"{checked_id(run_id)}.jsonl")
 
 
 def _read(path: Path) -> list[dict]:

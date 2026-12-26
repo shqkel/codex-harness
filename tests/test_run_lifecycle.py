@@ -90,7 +90,7 @@ class RunLifecycleTests(RunFixture):
         plan_path = self.project / ".harness/runs/current/plan.json"
         before = plan_path.read_bytes()
         artifacts = [".harness/runs/current/task-01", ".harness/runs/current/plan.json",
-                     ".harness/runs/current/agents.json", "_workspace/communications/current.jsonl"]
+                     ".harness/runs/current/agents.json", ".harness/communications/current.jsonl"]
         for artifact in artifacts:
             with self.subTest(artifact=artifact):
                 rejected = self.submit(self.result(artifacts=[artifact]), success=False)

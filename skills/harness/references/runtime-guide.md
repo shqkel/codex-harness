@@ -150,11 +150,11 @@ python3 .agents/skills/harness/scripts/communication.py --project . --run profil
 
 긴 본문은 `--body-file /absolute/path/to/message.txt`를 사용한다. `--body`와 함께 쓰지 않는다. 읽기 전용 역할은 로그 파일이나 내보내기를 작성하지 않고 메인에게 실제 메시지·전송 결과를 제공하여 기록을 요청한다. 역할의 샌드박스를 로그 작성 때문에 완화하지 않는다.
 
-로그는 `_workspace/communications/profile-v1.jsonl`에 추가된다. 공유 JSONL은 직접 편집하지 않고 잠금을 사용하는 도구로만 추가한다. Markdown 보기는 별도로 생성할 수 있다.
+로그는 `.harness/communications/profile-v1.jsonl`에 추가된다. 공유 JSONL은 직접 편집하지 않고 잠금을 사용하는 도구로만 추가한다. Markdown 보기는 별도로 생성할 수 있다.
 
 ```bash
 python3 .agents/skills/harness/scripts/communication.py --project . --run profile-v1 view \
-  --format markdown --output _workspace/communications/profile-v1.md
+  --format markdown --output .harness/communications/profile-v1.md
 ```
 
 이 로그는 하네스가 명시적으로 기록한 사건이다. Codex 내부 대화 전체를 자동 수집하지 않으며 로컬 로그 작성이 네이티브 메시지를 보내지도 않는다. 전송·수신·응답이 확인되지 않았으면 해당 사실을 꾸며 기록하지 않는다. 기록 도구가 준비되지 않았으면 메인이 근거를 보존하고 미기록 범위를 알린다.

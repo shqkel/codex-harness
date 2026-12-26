@@ -90,7 +90,7 @@ Give children a peer roster with actual IDs and responsibilities. Agents should 
 
 A writer records an important outward event using `communication.py log` before invoking an actual native messaging tool. It then logs the real send outcome as a separate event linked through `reply_to`. Recipients correlate answers or acknowledgments with the original event ID. Read-only agents ask the parent to record and route actual messages. If native peer messaging is unavailable, the parent routes the exchange.
 
-Events append under `_workspace/communications/<run-id>.jsonl` through the helper's concurrent append lock; optional Markdown exports are separate files. `recorded` means local persistence, `sent` requires a successful native transport result, and `received` requires observed receipt. None means that the recipient accepted a contract or finished work. These are explicit harness records, not automatic interception of every Codex internal message. Full commands and correlation examples are in the [runtime guide](../skills/harness/references/runtime-guide.md).
+Events append under `.harness/communications/<run-id>.jsonl` through the helper's concurrent append lock; optional Markdown exports are separate files. `recorded` means local persistence, `sent` requires a successful native transport result, and `received` requires observed receipt. None means that the recipient accepted a contract or finished work. These are explicit harness records, not automatic interception of every Codex internal message. Full commands and correlation examples are in the [runtime guide](../skills/harness/references/runtime-guide.md).
 
 ## Failure handling
 

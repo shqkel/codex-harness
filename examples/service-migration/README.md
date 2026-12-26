@@ -15,7 +15,7 @@ python3 scripts/install.py --target /absolute/path/to/service-project
 $service-migration 프로필 API 응답을 { profile: {...} }로 바꿔줘.
 생산자는 src/api/profile.ts, 소비자는 src/client/profile.ts야.
 각 경로를 독립적으로 조사한 다음 생산자와 소비자를 순서대로 수정하고 검증해줘.
-동료끼리 계약 관련 질문과 답변을 적극적으로 주고받고 중요한 소통을 _workspace에 기록해줘.
+동료끼리 계약 관련 질문과 답변을 적극적으로 주고받고 중요한 소통을 .harness/communications에 기록해줘.
 ```
 
 `plan.example.json`은 입력용 계획이며 실행 결과가 아니다. 실제 경로와 완료 기준으로 바꾸고 사용할 run ID에 맞춰 QA 산출물 경로를 조정한다. 대상 프로젝트에서 다음처럼 초기화한다.
@@ -33,7 +33,7 @@ init이 v2 메타데이터와 입력 지문·패킷을 생성한다. 수정할 �
 ```bash
 python3 .agents/skills/harness/scripts/validate.py --project . --run service-v1 --complete
 python3 .agents/skills/harness/scripts/communication.py --project . --run service-v1 view \
-  --format markdown --output _workspace/communications/service-v1.md
+  --format markdown --output .harness/communications/service-v1.md
 ```
 
 이 예제만 열어서는 존재하지 않는 애플리케이션을 실행하거나 마이그레이션할 수 없다. 예제의 존재나 JSON의 상태 문자열은 실제 통과 근거가 아니다.

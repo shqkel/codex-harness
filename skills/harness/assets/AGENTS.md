@@ -21,7 +21,7 @@ completion requires actual verification of the integrated result.
 Give children refreshed input packets and actual peer IDs. Proactively share
 findings, ask focused peer questions, answer promptly, and announce blockers and
 handoffs. The parent confirms contracts and scope. Record important exchanges
-under `_workspace/communications/` using the communication helper; native
+under `.harness/communications/` using the communication helper; native
 message delivery is a separate action. Read-only agents ask the parent to log.
 Follow `.agents/skills/harness/references/runtime-guide.md` for context refresh,
 run state, observed session lifecycle, correlated messages, and completion checks.

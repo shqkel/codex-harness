@@ -119,7 +119,7 @@ scripts/validate.py               Repository validation entry point
 tests/                            Automated installer and validation checks
 docs/                             Usage, architecture, migration, compatibility
 .harness/runs/<run-id>/            Runtime plans, packets, results, agent registry
-_workspace/communications/         Explicit message JSONL logs and optional exports
+.harness/communications/         Explicit message JSONL logs and optional exports
 ```
 
 In this checkout, `.agents/skills/harness` links to `skills/harness` for project discovery, so the plugin and project use one source. The installer follows that alias and copies regular files into the target project's `.agents/skills/harness/`; the installed project needs no symlink.
@@ -139,11 +139,11 @@ python3 .agents/skills/harness/scripts/run.py --project . ready --run project-v1
 python3 .agents/skills/harness/scripts/run.py --project . status --run project-v1
 ```
 
-Workers proactively share findings, ask focused questions, answer peers, and announce dependency readiness and handoffs. The parent confirms contracts and ownership. Important messages are explicitly logged under `_workspace/communications/<run-id>.jsonl`: record the outward event, use the actual native messaging tool, then record its delivery outcome and correlate replies. Read-only roles ask the parent to log and route their messages. Local logging does not send messages or automatically capture Codex internals.
+Workers proactively share findings, ask focused questions, answer peers, and announce dependency readiness and handoffs. The parent confirms contracts and ownership. Important messages are explicitly logged under `.harness/communications/<run-id>.jsonl`: record the outward event, use the actual native messaging tool, then record its delivery outcome and correlate replies. Read-only roles ask the parent to log and route their messages. Local logging does not send messages or automatically capture Codex internals.
 
 ```bash
 python3 .agents/skills/harness/scripts/communication.py --project . --run project-v1 view \
-  --format markdown --output _workspace/communications/project-v1.md
+  --format markdown --output .harness/communications/project-v1.md
 python3 .agents/skills/harness/scripts/validate.py --project . --run project-v1 --complete
 ```
 
@@ -167,7 +167,7 @@ python3 -m unittest discover -s tests -v
 For an optional live test, run from this checkout with an authenticated Codex client. Choose a new target directory:
 
 ```bash
-python3 scripts/live_smoke.py run --target _workspace/live-tests/NEW_ID
+python3 scripts/live_smoke.py run --target .harness/live-tests/NEW_ID
 ```
 
 The script exercises two native custom workers, a blocked task and failed completion check, an input correction followed by resume and reuse of the unchanged result, then two QA assertions. It allows up to 1,200 seconds and is excluded from default CI. Inspect its actual transcript, files, and check results; the command itself is not a recorded pass.

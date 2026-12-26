@@ -120,7 +120,7 @@ description을 읽고 판정하는 수동 검토와 새 세션에서 실제 선�
 인증된 일반 Codex 클라이언트가 있는 환경에서 이 저장소 루트의 다음 명령을 사용한다. `scripts/live_smoke.py`는 저장소 전용 도구이며 대상 프로젝트에 설치되는 스킬 번들에는 포함되지 않는다.
 
 ```bash
-python3 scripts/live_smoke.py run --target _workspace/live-tests/NEW_ID
+python3 scripts/live_smoke.py run --target .harness/live-tests/NEW_ID
 ```
 
 새 대상 디렉터리를 지정한다. 제한 시간은 1,200초이며 기본 CI에서 실행하지 않는다. 이 시나리오는 실제 커스텀 워커 2개를 생성하고 alpha 작성 성공·beta 명세 불일치 차단 → 완료 검사 실패 → 명세 수정과 resume → 변경 없는 alpha 결과 재사용·beta 작성 → QA 단언 2개를 검증한다. 도구의 실제 결과와 파일·대화·검사 근거를 보고 통과 여부를 판단한다. 계획된 시나리오나 명령이 존재한다는 이유로 실행 통과를 주장하지 않는다.

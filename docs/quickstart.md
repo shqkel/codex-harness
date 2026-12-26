@@ -148,11 +148,11 @@ python3 .agents/skills/harness/scripts/run.py --project . status --run project-v
 
 The parent first creates one native agent with a standby-only instruction and inspects the returned result before wider fan-out. Only a successful spawn with a real child ID permits `start`, followed by delivery of the refreshed packet through the actual follow-up tool. Reuse that agent for its planned task within actual capacity. A missing-thread error stops retries; leave unstarted native tasks pending and record sequential parent work separately. See the [preflight](compatibility.md#native-spawn-preflight-and-ephemeral-sessions).
 
-The parent registers actual results with `result`, and separately records confirmed session idleness or termination with `agent`. Important questions, answers, findings, and handoffs are explicitly recorded under `_workspace/communications/`; native delivery remains a separate tool call. Read-only roles ask the parent to log and route messages.
+The parent registers actual results with `result`, and separately records confirmed session idleness or termination with `agent`. Important questions, answers, findings, and handoffs are explicitly recorded under `.harness/communications/`; native delivery remains a separate tool call. Read-only roles ask the parent to log and route messages.
 
 ```bash
 python3 .agents/skills/harness/scripts/communication.py --project . --run project-v1 view \
-  --format markdown --output _workspace/communications/project-v1.md
+  --format markdown --output .harness/communications/project-v1.md
 python3 .agents/skills/harness/scripts/validate.py --project . --run project-v1 --complete
 ```
 
