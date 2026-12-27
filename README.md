@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-  <a href=".codex-plugin/plugin.json"><img src="https://img.shields.io/badge/Version-0.2.0%20(fork)-brightgreen.svg" alt="Version 0.2.0"></a>
+  <a href=".codex-plugin/plugin.json"><img src="https://img.shields.io/badge/Version-0.3.0%20(fork)-brightgreen.svg" alt="Version 0.3.0"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-Apache_2.0-blue.svg" alt="Apache 2.0 License"></a>
   <img src="https://img.shields.io/badge/Codex-Plugin-purple.svg" alt="Codex Plugin">
   <img src="https://img.shields.io/badge/Patterns-6_Architectures-orange.svg" alt="6 Architecture Patterns">
@@ -23,7 +23,7 @@ This is an independent migration of [revfactory/harness](https://github.com/revf
 
 ## Fork changes
 
-**Upstream:** [revfactory/codex-harness](https://github.com/revfactory/codex-harness) v0.1.0 (`main` @ `80f8217`, 2026-09-24) · **This fork:** v0.2.0 · History in [CHANGELOG.md](CHANGELOG.md). The fork keeps its own version line.
+**Upstream:** [revfactory/codex-harness](https://github.com/revfactory/codex-harness) v0.1.0 (`main` @ `80f8217`, 2026-09-24) · **This fork:** v0.3.0 · History in [CHANGELOG.md](CHANGELOG.md). The fork keeps its own version line.
 
 | Area | Upstream | This fork |
 |---|---|---|
@@ -35,6 +35,7 @@ This is an independent migration of [revfactory/harness](https://github.com/revf
 | `AGENTS.md` pointer | Once, at build time | Harness home plus output folder on every run, with `$HARNESS_ROOT` (5-4) |
 | `AGENTS.md` linked to `CLAUDE.md` | Installer refuses | Link is kept; the block is merged into `CLAUDE.md` |
 | Maintenance phase | One list | Stable section numbers 7-1 to 7-5 |
+| User feedback | Not recorded separately | `spec.md` feedback table, collected across projects and checked against the harness source by `$codex-sharness:evolve` (5-6, 7-1) |
 | Plugin name | `codex-harness` | `codex-sharness` |
 
 The execution engine (`run.py`, input fingerprints, resume, completion checks) is upstream as-is. If the upstream plugin or a Claude Code harness plugin is also enabled, `$harness` is ambiguous; call `$codex-sharness:harness` instead.
@@ -101,7 +102,7 @@ python3 scripts/install.py --target /absolute/path/to/project
 python3 scripts/validate.py --project /absolute/path/to/project
 ```
 
-The installer copies the canonical `harness` skill and five seed agents, and merges supported project configuration forms and the `AGENTS.md` pointer while preserving existing content. This predefined scaffold is optional; explicit skill invocation builds a project-specific harness without it. Review any reported conflicts. An inline `agents = { ... }` table that needs missing defaults may require expansion to `[agents]`; the installer reports this before writing files. It does not change personal Codex configuration. Open the target in a new trusted local Codex session after installation.
+The installer copies the canonical `harness` and `evolve` skills and five seed agents, and merges supported project configuration forms and the `AGENTS.md` pointer while preserving existing content. This predefined scaffold is optional; explicit skill invocation builds a project-specific harness without it. Review any reported conflicts. An inline `agents = { ... }` table that needs missing defaults may require expansion to `[agents]`; the installer reports this before writing files. It does not change personal Codex configuration. Open the target in a new trusted local Codex session after installation.
 
 The [Codex plugin manifest](.codex-plugin/plugin.json) packages the skill from the standard `skills/` directory. The [repository marketplace](.agents/plugins/marketplace.json) makes it installable as `codex-sharness@codex-sharness`. Plugin installation alone does **not** create project files; explicit invocation builds the project-specific harness, while the project installer supplies the optional predefined scaffold.
 
@@ -133,7 +134,8 @@ skills/harness/                   Single physical skill source
   scripts/validate.py             Structural and run completion validation
   scripts/run.py                  Run state, refreshed context, agent lifecycle
   scripts/communication.py        Explicit collaboration event log
-.agents/skills/harness             Symlink → ../../skills/harness
+skills/evolve/                    Collect spec feedback, apply it to the harness, verify it
+.agents/skills/{harness,evolve}    Symlinks → ../../skills/
 .codex-plugin/plugin.json         Plugin manifest; skills = "./skills/"
 .agents/plugins/marketplace.json  Installable repository marketplace
 scripts/install.py                Install into a target project

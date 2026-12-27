@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-  <a href=".codex-plugin/plugin.json"><img src="https://img.shields.io/badge/Version-0.2.0%20(fork)-brightgreen.svg" alt="버전 0.2.0"></a>
+  <a href=".codex-plugin/plugin.json"><img src="https://img.shields.io/badge/Version-0.3.0%20(fork)-brightgreen.svg" alt="버전 0.3.0"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-Apache_2.0-blue.svg" alt="Apache 2.0 라이선스"></a>
   <img src="https://img.shields.io/badge/Codex-Plugin-purple.svg" alt="Codex 플러그인">
   <img src="https://img.shields.io/badge/Patterns-6_Architectures-orange.svg" alt="6가지 아키텍처 패턴">
@@ -23,7 +23,7 @@ Codex에서 프로젝트에 맞는 에이전트와 스킬을 구성하는 하네
 
 ## 포크 변경사항
 
-**원본:** [revfactory/codex-harness](https://github.com/revfactory/codex-harness) v0.1.0 (`main` @ `80f8217`, 2026-09-24) · **이 포크:** v0.2.0 · 이력은 [CHANGELOG.md](CHANGELOG.md). 버전은 원본과 따로 셉니다.
+**원본:** [revfactory/codex-harness](https://github.com/revfactory/codex-harness) v0.1.0 (`main` @ `80f8217`, 2026-09-24) · **이 포크:** v0.3.0 · 이력은 [CHANGELOG.md](CHANGELOG.md). 버전은 원본과 따로 셉니다.
 
 | 항목 | 원본 | 이 포크 |
 |---|---|---|
@@ -35,6 +35,7 @@ Codex에서 프로젝트에 맞는 에이전트와 스킬을 구성하는 하네
 | `AGENTS.md` 연결 정보 | 구축할 때 한 번 | 하네스 홈 + 출력 폴더(실행마다), `$HARNESS_ROOT` 표기 (5-4) |
 | `AGENTS.md`가 `CLAUDE.md` 링크인 프로젝트 | 설치 거부 | 링크를 유지하고 `CLAUDE.md`에 병합 |
 | 운영 절차 | Phase 7 한 목록 | 7-1~7-5 번호 고정 |
+| 사용자 피드백 | 따로 기록하지 않음 | `spec.md` 「피드백」 표에 원문으로 모으고, `$codex-sharness:evolve`가 여러 프로젝트의 것을 모아 원본에 반영한 뒤 실제로 들어갔는지 대조 (5-6, 7-1) |
 | 플러그인 이름 | `codex-harness` | `codex-sharness` |
 
 실행 엔진(`run.py`·입력 지문·재개·완료 검사)은 원본 그대로입니다. 원본이나 Claude Code용 하네스 플러그인을 함께 켜 두면 `$harness`가 겹칩니다. 이때는 `$codex-sharness:harness`로 호출하세요.
