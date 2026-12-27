@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-  <a href=".codex-plugin/plugin.json"><img src="https://img.shields.io/badge/Version-0.2.0%20(fork)-brightgreen.svg" alt="バージョン 0.1.0"></a>
+  <a href=".codex-plugin/plugin.json"><img src="https://img.shields.io/badge/Version-0.3.0%20(fork)-brightgreen.svg" alt="バージョン 0.1.0"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-Apache_2.0-blue.svg" alt="Apache 2.0 ライセンス"></a>
   <img src="https://img.shields.io/badge/Codex-Plugin-purple.svg" alt="Codex プラグイン">
   <img src="https://img.shields.io/badge/Patterns-6_Architectures-orange.svg" alt="6つのアーキテクチャパターン">

@@ -10,7 +10,9 @@ import sys
 import tomllib
 
 ROOT = Path(__file__).resolve().parents[1]
-SKILL = ROOT / ".agents" / "skills" / "harness"
+SKILLS = ROOT / ".agents" / "skills"
+SKILL = SKILLS / "harness"
+BUNDLE = (SKILL, SKILLS / "evolve")
 sys.path.insert(0, str(SKILL / "scripts"))
 from common import agent_names, apply_files, existing_bytes, safe_path  # noqa: E402
 
@@ -88,10 +90,10 @@ def install(target: Path, *, dry_run: bool = False) -> list[Path]:
         raise ValueError(f"Target is not a directory: {target}")
     names = agent_names(target)
     payload = {}
-    sources = [p for p in SKILL.rglob("*") if p.is_file()
+    sources = [p for skill in BUNDLE for p in skill.rglob("*") if p.is_file()
                and "__pycache__" not in p.parts and p.suffix != ".pyc"]
     sources += sorted((ROOT / ".codex" / "agents").glob("*.toml"))
-    if not (SKILL / "SKILL.md").is_file() or not sources:
+    if any(not (skill / "SKILL.md").is_file() for skill in BUNDLE):
         raise ValueError("The source harness is incomplete.")
     # Detect all collisions before making any destination directories or writes.
     for source in sources:

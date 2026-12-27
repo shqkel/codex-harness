@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-  <a href=".codex-plugin/plugin.json"><img src="https://img.shields.io/badge/Version-0.2.0%20(fork)-brightgreen.svg" alt="버전 0.2.0"></a>
+  <a href=".codex-plugin/plugin.json"><img src="https://img.shields.io/badge/Version-0.3.0%20(fork)-brightgreen.svg" alt="버전 0.3.0"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-Apache_2.0-blue.svg" alt="Apache 2.0 라이선스"></a>
   <img src="https://img.shields.io/badge/Codex-Plugin-purple.svg" alt="Codex 플러그인">
   <img src="https://img.shields.io/badge/Patterns-6_Architectures-orange.svg" alt="6가지 아키텍처 패턴">
@@ -23,7 +23,7 @@ Codex에서 프로젝트에 맞는 에이전트와 스킬을 구성하는 하네
 
 ## 포크 변경사항
 
-**원본:** [revfactory/codex-harness](https://github.com/revfactory/codex-harness) v0.1.0 (`main` @ `80f8217`, 2026-09-24) · **이 포크:** v0.2.0 · 이력은 [CHANGELOG.md](CHANGELOG.md). 버전은 원본과 따로 셉니다.
+**원본:** [revfactory/codex-harness](https://github.com/revfactory/codex-harness) v0.1.0 (`main` @ `80f8217`, 2026-09-24) · **이 포크:** v0.3.0 · 이력은 [CHANGELOG.md](CHANGELOG.md). 버전은 원본과 따로 셉니다.
 
 | 항목 | 원본 | 이 포크 |
 |---|---|---|
@@ -35,6 +35,7 @@ Codex에서 프로젝트에 맞는 에이전트와 스킬을 구성하는 하네
 | `AGENTS.md` 연결 정보 | 구축할 때 한 번 | 하네스 홈 + 출력 폴더(실행마다), `$HARNESS_ROOT` 표기 (5-4) |
 | `AGENTS.md`가 `CLAUDE.md` 링크인 프로젝트 | 설치 거부 | 링크를 유지하고 `CLAUDE.md`에 병합 |
 | 운영 절차 | Phase 7 한 목록 | 7-1~7-5 번호 고정 |
+| 사용자 피드백 | 따로 기록하지 않음 | `spec.md` 「피드백」 표에 원문으로 모으고, `$codex-sharness:evolve`가 여러 프로젝트의 것을 모아 원본에 반영한 뒤 실제로 들어갔는지 대조 (5-6, 7-1) |
 | 플러그인 이름 | `codex-harness` | `codex-sharness` |
 
 실행 엔진(`run.py`·입력 지문·재개·완료 검사)은 원본 그대로입니다. 원본이나 Claude Code용 하네스 플러그인을 함께 켜 두면 `$harness`가 겹칩니다. 이때는 `$codex-sharness:harness`로 호출하세요.
@@ -89,7 +90,7 @@ python3 scripts/install.py --target /absolute/path/to/project
 python3 scripts/validate.py --project /absolute/path/to/project
 ```
 
-설치 도구는 `harness` 스킬과 기본 에이전트를 복사하고, 기존 내용을 보존하면서 지원하는 형식의 프로젝트 설정과 `AGENTS.md` 포인터를 병합합니다. 이 미리 정의된 구성은 선택 사항이며, 명시적인 스킬 호출만으로도 프로젝트에 맞는 하네스를 구축합니다. 충돌이 보고되면 해당 내용을 확인하세요. 기본값을 추가해야 하는 `agents = { ... }` 인라인 테이블은 `[agents]` 형식으로 펼쳐야 할 수 있으며, 이 경우 설치 도구는 파일을 쓰기 전에 진단을 반환합니다. 사용자 전역 Codex 설정은 변경하지 않습니다. 설치 후 대상 프로젝트를 신뢰하는 로컬 프로젝트로 열고 새 Codex 세션을 시작하세요.
+설치 도구는 `harness`·`evolve` 스킬과 기본 에이전트를 복사하고, 기존 내용을 보존하면서 지원하는 형식의 프로젝트 설정과 `AGENTS.md` 포인터를 병합합니다. 이 미리 정의된 구성은 선택 사항이며, 명시적인 스킬 호출만으로도 프로젝트에 맞는 하네스를 구축합니다. 충돌이 보고되면 해당 내용을 확인하세요. 기본값을 추가해야 하는 `agents = { ... }` 인라인 테이블은 `[agents]` 형식으로 펼쳐야 할 수 있으며, 이 경우 설치 도구는 파일을 쓰기 전에 진단을 반환합니다. 사용자 전역 Codex 설정은 변경하지 않습니다. 설치 후 대상 프로젝트를 신뢰하는 로컬 프로젝트로 열고 새 Codex 세션을 시작하세요.
 
 [Codex 플러그인 매니페스트](.codex-plugin/plugin.json)는 표준 `skills/` 디렉터리에서 스킬을 패키징하며, [저장소 마켓플레이스](.agents/plugins/marketplace.json)를 통해 `codex-sharness@codex-sharness`로 설치할 수 있습니다. 플러그인 설치 자체는 프로젝트 파일을 생성하지 않습니다. 명시적인 스킬 호출은 프로젝트에 맞는 하네스를 구축하고, 위의 설치 도구는 선택적인 기본 구성을 제공합니다.
 
@@ -121,7 +122,8 @@ skills/harness/                   하나의 실제 스킬 원본
   scripts/validate.py             구조·실행 완료 검증
   scripts/run.py                  실행 상태·컨텍스트 갱신·세션 수명
   scripts/communication.py        명시적인 협업 사건 기록
-.agents/skills/harness             심볼릭 링크 → ../../skills/harness
+skills/evolve/                    스펙의 피드백 모으기 · 원본 반영 · 반영 확인
+.agents/skills/{harness,evolve}    심볼릭 링크 → ../../skills/
 .codex-plugin/plugin.json         플러그인 매니페스트; skills = "./skills/"
 .agents/plugins/marketplace.json  저장소 플러그인 설치 목록
 scripts/install.py                프로젝트 설치 도구

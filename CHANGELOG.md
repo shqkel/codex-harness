@@ -2,6 +2,24 @@
 
 **This fork (shqkel/codex-harness) keeps its own version line.** Entries marked "Unreleased" below come from upstream revfactory/codex-harness.
 
+## [0.3.0] - 2026-12-27 (fork)
+
+Ports the feedback loop of shqkel/harness (sharness) v2.3.0 to v2.4.0.
+
+### Added
+
+- `evolve` skill (`$codex-sharness:evolve`): collect feedback from specs, choose what to generalize, apply it to the harness source, and verify it.
+- `skills/evolve/scripts/collect_feedback.py`, the same file as in sharness. It reads both the Claude Code (`.claude/`) and Codex (`.agents/`, `.codex/`) layouts. With `--source` it checks that each applied item is really present in the harness source and in installed copies; `--check` exits 1 when one is not confirmed.
+- Feedback table in the `spec.md` template, with hooks in the orchestrator template and SKILL.md 5-6, 7-1 and 7-4. Section numbers are unchanged.
+
+### Changed
+
+- `scripts/install.py` copies `evolve` together with `harness`.
+
+### Known limit
+
+- The hand-edited copy report needs `.claude/harness-lock.json`. No Codex installer writes such a record, so use the installed-copy check instead.
+
 ## [0.2.0] - 2026-12-26 (fork)
 
 Based on upstream v0.1.0 (`80f8217`). Ports the shqkel/harness (sharness) v2.2.0 conventions to Codex.

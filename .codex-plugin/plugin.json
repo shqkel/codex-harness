@@ -1,7 +1,7 @@
 {
   "name": "codex-sharness",
-  "version": "0.2.0",
-  "description": "A Codex meta-skill that designs domain-specific agent teams and reusable skills with bounded parallel orchestration. Fork of revfactory/codex-harness (based on v0.1.0 @ 80f8217) with spec tracking, a naming convention, two-place AGENTS.md pointers and per-harness .{harness}/ folders.",
+  "version": "0.3.0",
+  "description": "A Codex meta-skill that designs domain-specific agent teams and reusable skills with bounded parallel orchestration. Fork of revfactory/codex-harness (based on v0.1.0 @ 80f8217) with spec tracking, a naming convention, two-place AGENTS.md pointers, a feedback loop back to the harness source and per-harness .{harness}/ folders.",
   "author": {
     "name": "shqkel",
     "url": "https://github.com/shqkel"

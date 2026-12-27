@@ -127,6 +127,7 @@ class HarnessCommandTests(unittest.TestCase):
                 destination = self.project / ".agents" / "skills" / "harness" / source.relative_to(SKILL)
                 self.assertTrue(destination.is_file(), str(destination))
                 self.assertEqual(destination.read_bytes(), source.read_bytes())
+        self.assertTrue((self.project / ".agents/skills/evolve/scripts/collect_feedback.py").is_file())
         config = tomllib.loads((self.project / ".codex" / "config.toml").read_text(encoding="utf-8"))
         self.assertTrue(config["agents"]["enabled"])
         self.assertEqual(config["agents"]["max_concurrent_threads_per_session"], 3)
