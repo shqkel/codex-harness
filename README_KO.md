@@ -90,7 +90,7 @@ python3 scripts/install.py --target /absolute/path/to/project
 python3 scripts/validate.py --project /absolute/path/to/project
 ```
 
-설치 도구는 `harness` 스킬과 기본 에이전트를 복사하고, 기존 내용을 보존하면서 지원하는 형식의 프로젝트 설정과 `AGENTS.md` 포인터를 병합합니다. 이 미리 정의된 구성은 선택 사항이며, 명시적인 스킬 호출만으로도 프로젝트에 맞는 하네스를 구축합니다. 충돌이 보고되면 해당 내용을 확인하세요. 기본값을 추가해야 하는 `agents = { ... }` 인라인 테이블은 `[agents]` 형식으로 펼쳐야 할 수 있으며, 이 경우 설치 도구는 파일을 쓰기 전에 진단을 반환합니다. 사용자 전역 Codex 설정은 변경하지 않습니다. 설치 후 대상 프로젝트를 신뢰하는 로컬 프로젝트로 열고 새 Codex 세션을 시작하세요.
+설치 도구는 `harness`·`evolve` 스킬과 기본 에이전트를 복사하고, 기존 내용을 보존하면서 지원하는 형식의 프로젝트 설정과 `AGENTS.md` 포인터를 병합합니다. 이 미리 정의된 구성은 선택 사항이며, 명시적인 스킬 호출만으로도 프로젝트에 맞는 하네스를 구축합니다. 충돌이 보고되면 해당 내용을 확인하세요. 기본값을 추가해야 하는 `agents = { ... }` 인라인 테이블은 `[agents]` 형식으로 펼쳐야 할 수 있으며, 이 경우 설치 도구는 파일을 쓰기 전에 진단을 반환합니다. 사용자 전역 Codex 설정은 변경하지 않습니다. 설치 후 대상 프로젝트를 신뢰하는 로컬 프로젝트로 열고 새 Codex 세션을 시작하세요.
 
 [Codex 플러그인 매니페스트](.codex-plugin/plugin.json)는 표준 `skills/` 디렉터리에서 스킬을 패키징하며, [저장소 마켓플레이스](.agents/plugins/marketplace.json)를 통해 `codex-sharness@codex-sharness`로 설치할 수 있습니다. 플러그인 설치 자체는 프로젝트 파일을 생성하지 않습니다. 명시적인 스킬 호출은 프로젝트에 맞는 하네스를 구축하고, 위의 설치 도구는 선택적인 기본 구성을 제공합니다.
 
@@ -122,7 +122,8 @@ skills/harness/                   하나의 실제 스킬 원본
   scripts/validate.py             구조·실행 완료 검증
   scripts/run.py                  실행 상태·컨텍스트 갱신·세션 수명
   scripts/communication.py        명시적인 협업 사건 기록
-.agents/skills/harness             심볼릭 링크 → ../../skills/harness
+skills/evolve/                    스펙의 피드백 모으기 · 원본 반영 · 반영 확인
+.agents/skills/{harness,evolve}    심볼릭 링크 → ../../skills/
 .codex-plugin/plugin.json         플러그인 매니페스트; skills = "./skills/"
 .agents/plugins/marketplace.json  저장소 플러그인 설치 목록
 scripts/install.py                프로젝트 설치 도구
